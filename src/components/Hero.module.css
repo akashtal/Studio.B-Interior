@@ -1,0 +1,116 @@
+/*
+ * Reference hero, measured at 1440×900: 72px header, H1 80/78.4 Bodoni caps at y=204,
+ * right half = two 25vw image columns from y=72 (left full height, right 82%),
+ * address + (BOOK NOW) pinned 24px from the bottom.
+ */
+.hero {
+  --sy: 0;
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 680px;
+  overflow: hidden;
+}
+
+.copy {
+  position: absolute;
+  left: var(--gutter);
+  top: 204px;
+  bottom: 24px;
+  width: calc(50% - var(--gutter));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 80px;
+  line-height: 0.98;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.title em { font-style: italic; color: var(--gold); }
+.indent { display: inline-block; padding-left: 1.62em; }
+
+.address {
+  font-style: normal;
+  max-width: 340px;
+}
+
+.media {
+  position: absolute;
+  left: 50%;
+  right: 0;
+  top: 72px;
+  bottom: 0;
+  display: flex;
+  align-items: flex-start;
+}
+.frame {
+  position: relative;
+  width: 50%;
+  overflow: hidden;
+  background: var(--panel-2);
+}
+.frameA { height: 100%; }
+.frameB { height: 82%; }
+
+.inner {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+/* Scroll-linked: scale ≈1.031 → 1 and slight upward drift over the first screen */
+.frameA .inner {
+  transform: translateY(calc(1.25px - var(--sy) * 0.0347px)) scale(calc(1.03125 - var(--sy) * 0.0000347));
+}
+.frameB .inner {
+  transform: translateY(calc(-1.46px - var(--sy) * 0.038px)) scale(calc(1.02854 - var(--sy) * 0.000038));
+}
+.pic { object-fit: cover; }
+
+.book {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 24px;
+  padding: 12px 22px;
+  background: var(--bg);
+}
+
+@media (max-width: 1199.98px) {
+  .title { font-size: 64px; }
+  .copy { top: 180px; }
+}
+
+/* Phone: stacked, as on the reference at 390px */
+@media (max-width: 809.98px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    min-height: 640px;
+  }
+  .copy {
+    position: static;
+    width: auto;
+    padding: 32px var(--gutter) 0;
+    display: block;
+  }
+  .title { font-size: 48px; }
+  .indent { padding-left: 1.56em; }
+  .address { margin-top: 20px; }
+  .media {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    margin-top: 24px;
+    min-height: 260px;
+  }
+  .book { right: 23px; }
+}
+
+@media (max-width: 380px) {
+  .title { font-size: 42px; }
+}

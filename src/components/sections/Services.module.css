@@ -1,0 +1,106 @@
+.section {
+  padding: 120px 0;
+  border-top: 1px solid var(--line);
+}
+
+.top {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 48px;
+  align-items: center;
+}
+.top > div:first-child { padding-left: 2%; }
+.rule {
+  width: 100%;
+  max-width: 470px;
+  margin-top: 18px;
+}
+.sub {
+  margin-top: 22px;
+  max-width: 400px;
+  font-family: var(--serif);
+  font-size: 20px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.sketch img {
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 72%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 72%, transparent 100%);
+}
+
+.list {
+  list-style: none;
+  margin-top: 72px;
+  margin-bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 48px;
+  row-gap: 64px;
+}
+.item {
+  display: grid;
+  grid-template-columns: 76px 1px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.icon {
+  width: 76px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  color: var(--gold);
+}
+.divider {
+  align-self: stretch;
+  background: var(--accent);
+}
+.title {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 12px;
+  max-width: 230px;
+}
+
+.strip {
+  margin-top: 96px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.line {
+  flex: 1;
+  height: 1px;
+  background: var(--accent);
+}
+.stripText {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+@media (max-width: 1199.98px) {
+  .list { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 809.98px) {
+  .section { padding: 88px 0; }
+  .top { grid-template-columns: 1fr; gap: 32px; }
+  .top > div:first-child { padding-left: 0; }
+  .list { grid-template-columns: 1fr; row-gap: 40px; margin-top: 56px; }
+  .item { grid-template-columns: 64px 1px 1fr; gap: 18px; }
+  .icon { width: 64px; height: 70px; }
+  .strip { flex-direction: column; gap: 20px; text-align: center; margin-top: 72px; }
+  .line { width: 100%; flex: none; }
+  .stripText { font-size: 24px; }
+}

@@ -1,0 +1,48 @@
+.wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: center;
+  padding-top: 64px;
+  padding-bottom: 120px;
+  min-height: calc(100svh - 72px);
+}
+.copy { padding-left: 4%; max-width: 520px; }
+.title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(40px, 4vw, 56px);
+  line-height: 1.05;
+  color: var(--ink);
+}
+.tag {
+  margin-top: 36px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.para {
+  margin-top: 24px;
+  font-family: var(--serif);
+  font-size: 20px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.photo {
+  justify-self: end;
+  width: 100%;
+  max-width: 560px;
+  background: var(--panel-2);
+}
+.photo img { width: 100%; height: auto; }
+
+@media (max-width: 809.98px) {
+  .wrap { grid-template-columns: 1fr; gap: 40px; padding-top: 32px; padding-bottom: 88px; }
+  .copy { padding-left: 0; }
+}
+
+/* Home-page variant: same layout as /about, sitting in the page flow like the other sections */
+.home { border-top: 1px solid var(--line); }
+.home .wrap { padding-top: 120px; min-height: 0; }
+@media (max-width: 809.98px) {
+  .home .wrap { padding-top: 88px; }
+}

@@ -1,0 +1,57 @@
+import Link from "next/link";
+import { nav, site, telHref } from "@/lib/site";
+import LogoMark from "./Logo";
+import styles from "./Footer.module.css";
+
+/** The PDF has no footer; this one uses the reference site's type and colours. */
+export default function Footer() {
+  const year = 2026;
+  return (
+    <footer className={styles.footer}>
+      <div className={`container ${styles.top}`}>
+        <div>
+          <LogoMark size={64} className={styles.logo} alt={`${site.name} logo`} />
+          <p className={styles.mark}>{site.wordmark}</p>
+          <p className={`body-sm ${styles.blurb}`}>
+            Architecture · Interiors · Build · Advisory — across Northeast India.
+          </p>
+        </div>
+        <address className={styles.col}>
+          <span className="label label-sm muted">(Studio)</span>
+          <span className="body-sm">
+            {site.address.street},
+            <br />
+            {site.address.city}, {site.address.region} {site.address.postalCode}
+          </span>
+        </address>
+        <div className={styles.col}>
+          <span className="label label-sm muted">(Contact)</span>
+          <a className="body-sm" href={`mailto:${site.email}`}>
+            {site.email}
+          </a>
+          {site.phones.map((p) => (
+            <a key={p} className="body-sm" href={telHref(p)}>
+              +91 {p}
+            </a>
+          ))}
+        </div>
+        <nav className={styles.col} aria-label="Footer">
+          <span className="label label-sm muted">(Explore)</span>
+          {[...nav, { label: "Contact", href: "/contact" }].map((n) => (
+            <Link key={n.label} href={n.href} className="body-sm">
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+      </div>
+      <div className={`container ${styles.bottom}`}>
+        <p className="label label-sm muted">
+          © {year} {site.name} · {site.address.city}, {site.address.region}
+        </p>
+        <a href="#top" className="label label-sm">
+          (Back to top)
+        </a>
+      </div>
+    </footer>
+  );
+}

@@ -1,0 +1,102 @@
+.filters {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 28px;
+}
+.filter {
+  position: relative;
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  cursor: pointer;
+  color: var(--ink-muted);
+  transition: color 0.3s var(--ease-out);
+}
+.filter::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform 0.4s var(--ease-out);
+}
+.filter:hover,
+.filter[aria-pressed="true"] { color: var(--ink); }
+.filter[aria-pressed="true"]::after { transform: scaleX(1); }
+
+.grid {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.cardInner {
+  position: relative;
+  aspect-ratio: 418 / 212;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  overflow: hidden;
+  transition: background-color 0.5s var(--ease-out);
+}
+.card:hover .cardInner { background: var(--panel); }
+
+/* Photo sits centre-right at full card height, width from its own aspect ratio (as in the PDF) */
+.media {
+  position: absolute;
+  top: 12px;
+  bottom: 6px;
+  left: 58%;
+  transform: translateX(-50%);
+  max-width: 64%;
+  overflow: hidden;
+}
+.pic {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  object-fit: cover;
+  transition: transform 0.9s var(--ease-out);
+}
+.card:hover .pic { transform: scale(1.04); }
+
+.meta {
+  position: absolute;
+  left: 14px;
+  bottom: 6px;
+}
+.cat {
+  color: var(--accent);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+}
+.loc {
+  margin-top: 2px;
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--ink-2);
+  opacity: 0.75;
+}
+
+.empty {
+  margin-top: 32px;
+  text-align: center;
+}
+
+@media (max-width: 1199.98px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 809.98px) {
+  .grid { grid-template-columns: 1fr; }
+  .filters { justify-content: flex-start; gap: 6px 20px; }
+  .media { left: 60%; max-width: 72%; }
+}
