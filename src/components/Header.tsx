@@ -27,7 +27,7 @@ export default function Header({ cta = false }: { cta?: boolean }) {
   return (
     <header className={styles.header}>
       <Link href="/" className={styles.brand} aria-label={`${site.name} home`}>
-        <LogoMark size={34} className={styles.mark} preload alt="" />
+        <LogoMark size={34} className={styles.mark} eager alt="" />
         <span className={styles.wordmark}>{site.wordmark}</span>
       </Link>
 

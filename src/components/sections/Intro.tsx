@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   IconAdvisory,
@@ -11,6 +10,7 @@ import {
 } from "../icons";
 import styles from "./Intro.module.css";
 import Reveal from "@/components/Reveal";
+import HouseBuild from "@/components/HouseBuild";
 
 const plans = [
   { label: "Build a home", type: "build-home", Icon: IconHome },
@@ -46,15 +46,9 @@ export default function Intro() {
             </Link>
           </div>
         </Reveal>
-        <Reveal className={styles.sketch} delay={0.12}>
-          <Image
-            src="/images/architecture-sketch.jpg"
-            alt="Pencil sketch of a contemporary two-storey house"
-            width={1074}
-            height={551}
-            sizes="(max-width: 809px) 100vw, 45vw"
-          />
-        </Reveal>
+        <div className={styles.house}>
+          <HouseBuild />
+        </div>
       </div>
 
       <div className="container">

@@ -30,6 +30,19 @@ export default function Preloader({
   useEffect(() => {
     if (!show) return;
     played = true;
+
+    // The intro always opens on the first screen: undo the browser's reload scroll restoration
+    // (which can also make a lower, lazy image the LCP element). Deep links like /#services are kept.
+    let onLoad: (() => void) | undefined;
+    if (!window.location.hash) {
+      const toTop = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      toTop();
+      if (document.readyState !== "complete") {
+        onLoad = () => requestAnimationFrame(toTop);
+        window.addEventListener("load", onLoad, { once: true });
+      }
+    }
+
     const el = ref.current;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!el || reduce) {
@@ -65,6 +78,7 @@ export default function Preloader({
     return () => {
       el.removeEventListener("animationstart", onStart);
       el.removeEventListener("animationend", onEnd);
+      if (onLoad) window.removeEventListener("load", onLoad);
       release();
     };
   }, [show]);

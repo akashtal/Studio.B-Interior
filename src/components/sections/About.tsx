@@ -28,7 +28,7 @@ export default function About({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) {
             alt="Studio.B Architects principal seated in a designed lounge interior"
             width={1024}
             height={1280}
-            preload={onPage}
+            loading={onPage ? "eager" : "lazy"}
             sizes="(max-width: 809px) 100vw, 45vw"
           />
         </Reveal>

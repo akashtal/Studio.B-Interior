@@ -111,6 +111,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-IN"
+      data-scroll-behavior="smooth"
       className={`${bodoni.variable} ${spaceMono.variable} ${instrument.variable}`}
       suppressHydrationWarning
     >

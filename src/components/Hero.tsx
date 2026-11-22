@@ -37,7 +37,8 @@ export default function Hero() {
               src="/images/renovation-residence-night.jpg"
               alt="Residence by Studio.B Architects with a lit pergola and entrance gate at night"
               fill
-              preload
+              loading="eager"
+              fetchPriority="high"
               sizes="(max-width: 809px) 50vw, 25vw"
               className={styles.pic}
             />
@@ -49,7 +50,8 @@ export default function Hero() {
               src="/images/interior-bedroom-guwahati.jpg"
               alt="Bedroom interior with timber panelling designed by Studio.B Architects"
               fill
-              preload
+              loading="eager"
+              fetchPriority="high"
               sizes="(max-width: 809px) 50vw, 25vw"
               className={styles.pic}
             />

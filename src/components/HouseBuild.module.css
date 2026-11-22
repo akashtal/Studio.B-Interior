@@ -1,0 +1,87 @@
+.figure { margin: 0; }
+
+.stage {
+  /* Without JS the finished design is shown; with JS the build starts from nothing. */
+  --p: 1;
+  --q: clamp(0, calc((var(--p) - 0.5) / 0.3), 1);
+  position: relative;
+  aspect-ratio: 1074 / 551;
+  width: 100%;
+  -webkit-mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 78%, transparent 100%);
+  mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 78%, transparent 100%);
+}
+:global(.js) .stage { --p: 0; }
+
+.color,
+.lines,
+.sketch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* 3 — colour design, revealed by a left-to-right wipe */
+.color {
+  clip-path: inset(0 calc((1 - var(--q)) * 100%) 0 0);
+}
+.glow {
+  opacity: clamp(0, calc((var(--p) - 0.82) / 0.15), 1);
+}
+.lamps {
+  opacity: clamp(0, calc((var(--p) - 0.86) / 0.12), 1);
+  mix-blend-mode: screen;
+}
+
+/* 2 — pencil sketch: fades in, then sits lightly over the colour as texture */
+.sketch {
+  object-fit: fill;
+  mix-blend-mode: multiply;
+  opacity: calc(
+    clamp(0, calc((var(--p) - 0.35) / 0.15), 1) * (1 - 0.62 * clamp(0, calc((var(--p) - 0.72) / 0.2), 1))
+  );
+}
+
+/* 1 — blueprint lines drawing in, stroke by stroke */
+.lines {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+  opacity: calc(1 - 0.8 * clamp(0, calc((var(--p) - 0.72) / 0.22), 1));
+}
+.lines path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - clamp(0, calc((var(--p) - var(--s)) / 0.2), 1));
+}
+
+/* thin gold line riding the wipe edge */
+.edge {
+  position: absolute;
+  top: 6%;
+  bottom: 6%;
+  left: calc(var(--q) * 100%);
+  width: 1.5px;
+  background: var(--gold);
+  box-shadow: 0 0 12px rgba(232, 150, 30, 0.6);
+  opacity: clamp(0, calc(min(var(--q), 1 - var(--q)) * 12), 1);
+  pointer-events: none;
+}
+
+.steps {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+}
+.steps span {
+  color: var(--ink-muted);
+  transition: color 0.5s var(--ease-out);
+}
+.steps span[data-active] { color: var(--gold); }
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.js) .stage { --p: 1; }
+}
