@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { nav, site, telHref } from "@/lib/site";
+import { waHref } from "@/lib/links";
 import LogoMark from "./Logo";
 import styles from "./Footer.module.css";
 
@@ -34,6 +35,14 @@ export default function Footer() {
               +91 {p}
             </a>
           ))}
+          <a
+            className={`body-sm ${styles.wa}`}
+            href={waHref("Hello Studio.B Architects, I'd like to discuss a project.")}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Chat on WhatsApp ↗
+          </a>
         </div>
         <nav className={styles.col} aria-label="Footer">
           <span className="label label-sm muted">(Explore)</span>

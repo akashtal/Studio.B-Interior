@@ -39,3 +39,4 @@
 @media (max-width: 809.98px) {
   .top { grid-template-columns: 1fr; gap: 28px; }
 }
+.wa { color: #12753a; font-weight: 600; }

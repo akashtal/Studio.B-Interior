@@ -2,6 +2,7 @@ import ContactForm from "@/components/ContactForm";
 import Reveal from "@/components/Reveal";
 import { IconFacebook, IconInstagram, IconMail, IconPhone, IconPin, IconYouTube } from "@/components/icons";
 import { site, telHref } from "@/lib/site";
+import { CallButton, WhatsAppButton } from "@/components/ContactButtons";
 import styles from "./Contact.module.css";
 
 const socialIcons = { Instagram: IconInstagram, YouTube: IconYouTube, Facebook: IconFacebook };
@@ -53,6 +54,15 @@ export default function Contact({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) 
               </address>
             </li>
           </ul>
+
+          <div className={styles.quick}>
+            <WhatsAppButton
+              label="WhatsApp us"
+              text="Hello Studio.B Architects, I'd like to discuss a project."
+              className={styles.quickBtn}
+            />
+            <CallButton label="Call now" className={styles.quickBtn} />
+          </div>
 
           <ul className={styles.socials} aria-label="Social media">
             {site.socials.map(({ label, url }) => {

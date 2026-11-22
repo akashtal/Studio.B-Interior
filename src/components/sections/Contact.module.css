@@ -48,10 +48,18 @@
 }
 a.circle:hover { background: var(--ink); color: var(--cream); }
 
+.quick {
+  margin-top: 36px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.quickBtn { flex: 1 1 150px; max-width: 220px; padding: 14px 18px; }
+
 .socials {
   list-style: none;
-  margin: 72px 0 0;
-  padding: 0 0 0 56px;
+  margin: 44px 0 0;
+  padding: 0;
   display: flex;
   gap: 64px;
 }

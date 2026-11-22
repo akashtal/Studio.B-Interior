@@ -59,51 +59,50 @@
 }
 .cta { padding: 12px 20px; }
 
-.menuBtn {
-  display: none;
-  background: none;
-  border: 0;
-  padding: 8px 0;
-  cursor: pointer;
+/* Small laptops: keep the same row, slightly tighter so the wordmark never touches the links */
+@media (min-width: 1200px) and (max-width: 1339.98px) {
+  .header { gap: 32px; }
+  .nav ul { gap: 40px; }
 }
 
-.panel {
-  position: fixed;
-  inset: 72px 0 0;
-  background: var(--bg);
-  padding: 32px var(--gutter);
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-  border-top: 1px solid var(--line);
-  animation: panel-in 0.5s var(--ease-out);
-}
-.panel[hidden] { display: none; }
-.panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.panelLink {
-  font-family: var(--serif);
-  font-size: 40px;
-  line-height: 1.15;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-@keyframes panel-in {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: none; }
-}
-
+/* Tablet and phone: wordmark on top, all five links in one line beneath it (no menu button) */
 @media (max-width: 1199.98px) {
-  .header { padding-right: var(--gutter); }
-  .nav ul { gap: 36px; }
-  .nav { gap: 28px; }
+  .header {
+    height: var(--header-h);
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 18px var(--gutter) 0;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .nav ul { gap: 40px; }
+  .link { white-space: nowrap; }
+  .cta { padding: 9px 14px; font-size: 11px; }
 }
 
 @media (max-width: 809.98px) {
-  .header { padding-inline: var(--gutter); }
-  .nav { display: none; }
-  .menuBtn { display: inline-block; }
-  .wordmark { font-size: 16px; letter-spacing: 0.16em; }
-}
-@media (min-width: 810px) {
-  .panel { display: none !important; }
+  .mark { height: 30px; }
+  .nav { display: block; }
+  .nav ul {
+    justify-content: space-between;
+    gap: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav ul::-webkit-scrollbar { display: none; }
+  .nav li { flex: none; }
+  .link {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    padding: 4px 0;
+  }
+  .cta { display: none; }
 }

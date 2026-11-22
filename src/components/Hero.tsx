@@ -59,9 +59,11 @@ export default function Hero() {
         </figure>
       </div>
 
-      <Link href="/contact" className={`btn ${styles.book}`}>
-        (BOOK NOW)
-      </Link>
+      <div className={styles.ctas}>
+        <Link href="/contact" className={`btn ${styles.ctaBtn}`}>
+          (BOOK NOW)
+        </Link>
+      </div>
     </section>
   );
 }

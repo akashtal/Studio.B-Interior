@@ -35,56 +35,74 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: 20px;
 }
 
+/* Every card: same size, same 4:3 photo, text block of fixed rhythm underneath */
+.card { display: flex; }
 .cardInner {
-  position: relative;
-  aspect-ratio: 418 / 212;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 30px;
-  overflow: hidden;
-  transition: background-color 0.5s var(--ease-out);
+  border-radius: 26px;
+  transition: background-color 0.5s var(--ease-out), border-color 0.5s var(--ease-out), transform 0.5s var(--ease-out);
 }
-.card:hover .cardInner { background: var(--panel); }
+.card:hover .cardInner {
+  background: var(--panel);
+  border-color: rgba(232, 150, 30, 0.45);
+  transform: translateY(-4px);
+}
 
-/* Photo sits centre-right at full card height, width from its own aspect ratio (as in the PDF) */
 .media {
-  position: absolute;
-  top: 12px;
-  bottom: 6px;
-  left: 58%;
-  transform: translateX(-50%);
-  max-width: 64%;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
   overflow: hidden;
+  background: var(--panel-2);
 }
 .pic {
-  height: 100%;
-  width: auto;
-  max-width: none;
   object-fit: cover;
+  object-position: 50% 45%;
   transition: transform 0.9s var(--ease-out);
 }
-.card:hover .pic { transform: scale(1.04); }
+.card:hover .pic { transform: scale(1.05); }
 
 .meta {
-  position: absolute;
-  left: 14px;
-  bottom: 6px;
+  padding: 16px 8px 8px;
+}
+.metaRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
 .cat {
-  color: var(--accent);
-  font-size: 11.5px;
-  letter-spacing: 0.08em;
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 0.1em;
 }
 .loc {
-  margin-top: 2px;
-  font-family: var(--sans);
-  font-size: 12px;
-  line-height: 1.3;
-  color: var(--ink-2);
-  opacity: 0.75;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+/* One line only, so every card in the grid has the same height */
+.title {
+  margin-top: 6px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 21px;
+  line-height: 1.25;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .empty {
@@ -98,5 +116,4 @@
 @media (max-width: 809.98px) {
   .grid { grid-template-columns: 1fr; }
   .filters { justify-content: flex-start; gap: 6px 20px; }
-  .media { left: 60%; max-width: 72%; }
 }

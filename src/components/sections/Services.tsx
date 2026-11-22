@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { IconApproved, IconChair, IconChat, IconHome, IconHammerRoof, IconLeaf } from "../icons";
 import styles from "./Services.module.css";
@@ -11,6 +10,14 @@ export const services = [
   { title: "Permission", text: "Handle legal guidelines and secure project approval.", Icon: IconApproved },
   { title: "Landscape Design", text: "Blend nature beautifully with your built environment.", Icon: IconLeaf },
   { title: "Project Consultation", text: "Get expert advice before you begin.", Icon: IconChat },
+];
+
+// The four stages every project moves through (replaces the duplicate house sketch).
+const steps = [
+  { title: "Consult", text: "A site visit to understand your brief, budget and timeline." },
+  { title: "Design", text: "Plans, 3D views, materials and detailed drawings." },
+  { title: "Approve", text: "Permissions and estimates settled before work begins." },
+  { title: "Build & hand over", text: "Site supervision through to the finished, styled space." },
 ];
 
 /** Design PDF page 2: "Spaces designed around you." + six services. */
@@ -29,14 +36,19 @@ export default function Services() {
             Architecture, interiors and thoughtful guidance for every stage of your project.
           </p>
         </Reveal>
-        <Reveal className={styles.sketch} delay={0.12}>
-          <Image
-            src="/images/architecture-sketch.jpg"
-            alt=""
-            width={1074}
-            height={551}
-            sizes="(max-width: 809px) 100vw, 40vw"
-          />
+        <Reveal className={styles.process} delay={0.12}>
+          <p className={`label label-sm ${styles.processLabel}`}>(How we work)</p>
+          <ol className={styles.steps}>
+            {steps.map((step, i) => (
+              <li key={step.title} className={styles.stepItem}>
+                <span className={styles.stepNum} aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3 className={styles.stepTitle}>{step.title}</h3>
+                <p className="body-sm">{step.text}</p>
+              </li>
+            ))}
+          </ol>
         </Reveal>
       </div>
 

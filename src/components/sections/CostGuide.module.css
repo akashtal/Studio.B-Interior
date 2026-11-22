@@ -1,0 +1,51 @@
+.section {
+  padding: 120px 0;
+  border-top: 1px solid var(--line);
+}
+.head {
+  max-width: 640px;
+  margin-bottom: 48px;
+}
+.head h2 { margin-top: 14px; }
+.em { font-style: italic; color: var(--gold); }
+.rule { width: 120px; margin-top: 18px; }
+.intro { margin-top: 18px; max-width: 520px; }
+
+.notes {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+}
+.note {
+  border-top: 1px solid var(--gold);
+  padding-top: 18px;
+}
+.noteTitle {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+.noteTitle span {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  margin-right: 8px;
+  vertical-align: 3px;
+}
+.list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+.list li::marker { color: var(--gold); }
+
+@media (max-width: 809.98px) {
+  .section { padding: 88px 0; }
+  .notes { grid-template-columns: 1fr; gap: 28px; }
+}

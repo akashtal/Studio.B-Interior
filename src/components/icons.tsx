@@ -166,3 +166,36 @@ export const IconArrowRight = (p: P) => (
     <path d="M1 6h17M13 1l5 5-5 5" />
   </svg>
 );
+
+export const IconWall = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="6" y="9" width="36" height="30" />
+    <path d="M6 19h36M6 29h36M18 9v10M30 9v10M12 19v10M24 19v10M36 19v10M18 29v10M30 29v10" />
+  </svg>
+);
+
+export const IconFloors = (p: P) => (
+  <svg {...base(p)}>
+    <path d="m24 8 18 8-18 8-18-8z" />
+    <path d="m6 24 18 8 18-8" />
+    <path d="m6 32 18 8 18-8" />
+  </svg>
+);
+
+export const IconRuler = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M6 32 32 6l10 10-26 26z" />
+    <path d="m13 25 3 3M18 20l4 4M23 15l3 3M28 10l4 4" />
+  </svg>
+);
+
+export const IconWhatsApp = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M24 6a18 18 0 0 0-15.4 27.3L6 42l9-2.5A18 18 0 1 0 24 6z" />
+    <path
+      d="M17.6 15.2c.7-.9 1.8-.9 2.3 0l1.7 3.1c.3.6.2 1.4-.3 1.9l-1.1 1.1c1.4 2.7 3.5 4.8 6.2 6.2l1.1-1.1c.5-.5 1.3-.6 1.9-.3l3.1 1.7c.9.5.9 1.6 0 2.3-1.7 1.7-3.8 2.2-6 1.4-4.7-1.9-8.4-5.6-10.3-10.3-.8-2.2-.3-4.3 1.4-6z"
+      fill="currentColor"
+      stroke="none"
+    />
+  </svg>
+);

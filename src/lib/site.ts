@@ -31,11 +31,14 @@ export const site = {
 };
 
 export const nav = [
+  { label: "Home", href: "/" },
   { label: "Services", href: "/#services" },
   { label: "Projects", href: "/projects" },
-  // The design has no Cost Guide page yet; it points to the contact form until one exists.
-  { label: "Cost Guide", href: "/contact" },
+  { label: "Cost Guide", href: "/#cost-guide" },
   { label: "About", href: "/about" },
 ];
 
 export const telHref = (p: string) => `tel:+91${p}`;
+
+// WhatsApp + call helpers live in ./links (kept separate so client components import only what they need).
+export { waHref, callHref, callNumber, whatsappNumber } from "./links";

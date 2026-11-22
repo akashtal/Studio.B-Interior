@@ -44,7 +44,7 @@
   position: absolute;
   left: 50%;
   right: 0;
-  top: 72px;
+  top: var(--header-h);
   bottom: 0;
   display: flex;
   align-items: flex-start;
@@ -72,17 +72,21 @@
 }
 .pic { object-fit: cover; }
 
-.book {
+.ctas {
   position: absolute;
   right: var(--gutter);
   bottom: 24px;
+  display: flex;
+  gap: 8px;
+}
+.ctaBtn {
   padding: 12px 22px;
   background: var(--bg);
 }
 
 @media (max-width: 1199.98px) {
-  .title { font-size: 64px; }
-  .copy { top: 180px; }
+  .title { font-size: clamp(46px, 6vw, 64px); }
+  .copy { top: 200px; }
 }
 
 /* Phone: stacked, as on the reference at 390px */
@@ -108,7 +112,8 @@
     margin-top: 24px;
     min-height: 260px;
   }
-  .book { right: 23px; }
+  .ctas { right: 23px; left: 23px; justify-content: flex-end; }
+  .ctaBtn { padding: 11px 16px; }
 }
 
 @media (max-width: 380px) {

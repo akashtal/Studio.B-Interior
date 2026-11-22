@@ -16,6 +16,7 @@
   --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
 
   --gutter: 58px;
+  --header-h: 72px;
   --maxw: 1440px;
 
   --serif: var(--font-bodoni), "Bodoni Moda", serif;
@@ -24,10 +25,10 @@
 }
 
 @media (max-width: 1199.98px) {
-  :root { --gutter: 40px; }
+  :root { --gutter: 40px; --header-h: 118px; }
 }
 @media (max-width: 809.98px) {
-  :root { --gutter: 24px; }
+  :root { --gutter: 24px; --header-h: auto; }
 }
 
 *,
@@ -144,6 +145,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn-solid { background: var(--ink); color: var(--cream); }
 .btn-solid::before { background: var(--bg); }
 .btn-solid:hover { color: var(--ink); }
+
+/* WhatsApp + Call buttons: recognisable WhatsApp green, same wipe hover as other buttons */
+.btn-wa { border-color: #1fa855; color: #12753a; }
+.btn-wa::before { background: #1fa855; }
+.btn-wa:hover { color: #fff; }
+.btn-call { border-color: var(--gold); color: var(--ink); }
+.btn-call::before { background: var(--gold); }
+.btn-call:hover { color: var(--ink); }
+.btn svg { flex: none; }
 
 /* ---------- Scroll reveal ---------- */
 .js [data-reveal] {

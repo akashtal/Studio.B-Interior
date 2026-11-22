@@ -35,18 +35,19 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                 <Image
                   src={p.image}
                   alt={p.alt}
-                  width={p.width}
-                  height={p.height}
-                  sizes="(max-width: 809px) 60vw, (max-width: 1199px) 30vw, 260px"
+                  fill
+                  sizes="(max-width: 809px) 100vw, (max-width: 1199px) 50vw, 440px"
                   className={styles.pic}
                 />
               </div>
               <div className={styles.meta}>
-                <h3 className={`label ${styles.cat}`}>
-                  {p.category}
-                  <span className="sr-only"> — {p.title}</span>
+                <p className={styles.metaRow}>
+                  <span className={`label ${styles.cat}`}>{p.category}</span>
+                  <span className={styles.loc}>{p.location}</span>
+                </p>
+                <h3 className={styles.title} title={p.title}>
+                  {p.title}
                 </h3>
-                <p className={styles.loc}>{p.location}</p>
               </div>
             </article>
           </Reveal>
