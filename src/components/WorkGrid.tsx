@@ -38,6 +38,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                   fill
                   sizes="(max-width: 809px) 100vw, (max-width: 1199px) 50vw, 440px"
                   className={styles.pic}
+                  unoptimized={p.image.startsWith("/media/")}
                 />
               </div>
               <div className={styles.meta}>

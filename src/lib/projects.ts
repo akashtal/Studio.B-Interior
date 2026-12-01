@@ -28,8 +28,9 @@ export type Project = {
   featured?: boolean;
 };
 
-// Images come from the client's design PDF. Replace with full-resolution originals when available.
-export const projects: Project[] = [
+// Starting projects. The live list is managed in the admin panel (/admin/projects) and saved to
+// storage/projects.json; this list is only used until the first change is saved there.
+export const seedProjects: Project[] = [
   {
     slug: "residence-guwahati-night",
     title: "Contemporary Residence",

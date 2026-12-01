@@ -5,16 +5,18 @@ import Intro from "@/components/sections/Intro";
 import Services from "@/components/sections/Services";
 import Work from "@/components/sections/Work";
 import CostGuide from "@/components/sections/CostGuide";
+import Reels from "@/components/sections/Reels";
 import About from "@/components/sections/About";
 import Contact from "@/components/sections/Contact";
-import { projects } from "@/lib/projects";
+import { getProjects } from "@/lib/content";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const projects = await getProjects();
   return (
     <>
       <Preloader
@@ -32,6 +34,7 @@ export default function HomePage() {
         <Services />
         <Work projects={projects.filter((p) => p.featured)} showViewAll />
         <CostGuide />
+        <Reels />
         <About />
         <Contact />
       </main>

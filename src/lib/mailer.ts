@@ -1,3 +1,4 @@
+import "server-only";
 // Server-only email sending. Imported by the contact server action, never by client components.
 // Provider is chosen with EMAIL_PROVIDER in .env: "turbosmtp" (HTTP API, default) or "smtp" (e.g. Gmail).
 

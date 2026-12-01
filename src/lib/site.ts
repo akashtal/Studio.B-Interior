@@ -24,7 +24,7 @@ export const site = {
   areaServed: "Northeast India",
   // Add real profile URLs; icons with an empty url are still shown (as in the design) but not linked.
   socials: [
-    { label: "Instagram", url: "" },
+    { label: "Instagram", url: "https://www.instagram.com/studio.b_architects/" },
     { label: "YouTube", url: "" },
     { label: "Facebook", url: "" },
   ] as { label: "Instagram" | "YouTube" | "Facebook"; url: string }[],
@@ -35,6 +35,7 @@ export const nav = [
   { label: "Services", href: "/#services" },
   { label: "Projects", href: "/projects" },
   { label: "Cost Guide", href: "/#cost-guide" },
+  { label: "Blog", href: "/blog" },
   { label: "About", href: "/about" },
 ];
 

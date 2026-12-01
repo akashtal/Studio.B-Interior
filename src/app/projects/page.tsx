@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Work from "@/components/sections/Work";
-import { projects } from "@/lib/projects";
+import { getProjects } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Projects — Architecture & Interiors in Guwahati",
@@ -10,7 +10,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/projects" },
 };
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const projects = await getProjects();
   return (
     <>
       <div id="top" />

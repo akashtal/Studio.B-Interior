@@ -1,0 +1,215 @@
+.section {
+  padding: 120px 0;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 48px;
+}
+.head h2 { margin-top: 14px; }
+.em { font-style: italic; color: var(--gold); }
+.rule { width: 120px; margin-top: 18px; }
+.intro { margin-top: 18px; max-width: 520px; }
+
+/* ---------- Carousel ---------- */
+.track {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 8px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3 * 24px) / 4);
+  column-gap: 24px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.track::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: reduce) { .track { scroll-behavior: auto; } }
+
+.slide { scroll-snap-align: start; min-width: 0; }
+
+.frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: var(--panel-2);
+}
+.media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s var(--ease-out);
+}
+.frame:hover .media { transform: scale(1.04); }
+.blank {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 56px 20px 28px;
+  background: var(--ink);
+  color: var(--gold);
+}
+.blankTitle {
+  font-family: var(--serif);
+  font-size: 22px;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--cream);
+}
+
+.play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(245, 239, 226, 0.88);
+  color: var(--ink);
+  padding-left: 3px;
+  transition: transform 0.5s var(--ease-out), background 0.5s var(--ease-out);
+}
+.frame:hover .play { transform: scale(1.08); background: var(--cream); }
+
+.badge {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  padding: 5px 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: rgba(70, 35, 26, 0.72);
+  color: var(--cream);
+}
+
+.caption { margin-top: 12px; color: var(--ink); }
+
+.controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 28px;
+}
+.arrow {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.4s var(--ease-out), color 0.4s var(--ease-out), opacity 0.3s;
+}
+.arrow:hover:not(:disabled) { background: var(--ink); color: var(--cream); }
+.arrow:disabled { opacity: 0.3; cursor: default; }
+
+/* ---------- On-site player (native <dialog>) ---------- */
+.dialog {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+.dialog::backdrop { background: rgba(28, 14, 10, 0.86); backdrop-filter: blur(4px); }
+.dialog[open] { display: grid; place-items: center; animation: fade 0.35s var(--ease-out); }
+@keyframes fade { from { opacity: 0; } }
+
+.player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Instagram's embed is designed for 540px wide; its video area grows with the width */
+  height: min(88svh, 780px);
+  width: min(540px, 92vw);
+}
+.playerEmbed,
+.playerVideo {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #000;
+}
+.playerVideo { object-fit: contain; }
+.playerEmbed { background: #fff; }
+.playerError { color: var(--cream); margin: auto; text-align: center; }
+
+.playerBar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  color: var(--cream);
+}
+.playerTitle {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.3;
+}
+.playerTitle span {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  opacity: 0.6;
+}
+.playerBtn,
+.close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(245, 239, 226, 0.5);
+  background: transparent;
+  color: var(--cream);
+  cursor: pointer;
+  transition: background 0.3s var(--ease-out), color 0.3s var(--ease-out);
+}
+.playerBtn:hover,
+.close:hover { background: var(--cream); color: var(--ink); }
+.close { position: fixed; top: 20px; right: 20px; }
+
+@media (max-width: 1199.98px) {
+  .track { grid-auto-columns: calc((100% - 2 * 20px) / 3); column-gap: 20px; }
+}
+@media (max-width: 809.98px) {
+  .section { padding: 88px 0; }
+  .head { flex-direction: column; align-items: flex-start; }
+  /* Peek the next card so it's obvious the row swipes */
+  .track { grid-auto-columns: 72%; column-gap: 16px; }
+  .controls { margin-top: 20px; }
+  .player { height: calc(100svh - 96px); width: 100vw; padding: 0 12px; margin-top: 40px; }
+  .close { top: 8px; right: 8px; }
+}
