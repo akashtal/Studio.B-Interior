@@ -34,14 +34,16 @@
   margin: 28px 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 
 /* Every card: same size, same 4:3 photo, text block of fixed rhythm underneath */
-.card { display: flex; }
+.card { display: flex; min-width: 0; }
 .cardInner {
+  position: relative;
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   padding: 10px;
@@ -105,15 +107,57 @@
   text-overflow: ellipsis;
 }
 
+/* The title link covers the whole card, so a tap anywhere on it opens the project */
+.link { color: inherit; }
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 1;
+}
+.link:focus-visible { outline: none; }
+.cardInner:has(.link:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
 .empty {
   margin-top: 32px;
   text-align: center;
 }
 
+/* Laptops and desktops: three up (as originally designed). Tablets: also three up,
+   with titles allowed a second line since the cards are narrower. */
 @media (max-width: 1199.98px) {
-  .grid { grid-template-columns: repeat(2, 1fr); }
+  .grid { gap: 16px; }
+  .title {
+    font-size: 19px;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
 }
+/* Small tablets and phones: compact cards; the category and location stack so neither is squeezed. */
 @media (max-width: 809.98px) {
-  .grid { grid-template-columns: 1fr; }
+  .grid { gap: 12px; }
   .filters { justify-content: flex-start; gap: 6px 20px; }
+  .cardInner { padding: 6px; border-radius: 16px; }
+  .media { border-radius: 11px; }
+  .meta { padding: 10px 4px 4px; }
+  .metaRow { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .cat { font-size: 9.5px; letter-spacing: 0.08em; }
+  .loc { font-size: 9px; letter-spacing: 0.04em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .title { margin-top: 4px; font-size: 16px; }
+  .card:hover .cardInner { transform: none; }
+}
+/* Phones: two up */
+@media (max-width: 599.98px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 380px) {
+  .grid { gap: 10px; }
+  .title { font-size: 15px; }
 }

@@ -17,6 +17,19 @@ export async function getProjects(): Promise<Project[]> {
   return readJson("projects.json", seedProjects);
 }
 
+/** One project by its slug, plus its neighbours in the list (for previous / next links). */
+export async function getProject(slug: string) {
+  const projects = await getProjects();
+  const i = projects.findIndex((p) => p.slug === slug);
+  if (i === -1) return null;
+  return {
+    project: projects[i],
+    prev: projects[i - 1] ?? projects[projects.length - 1],
+    next: projects[i + 1] ?? projects[0],
+    total: projects.length,
+  };
+}
+
 export async function getReels(): Promise<Reel[]> {
   "use cache";
   cacheLife("max");

@@ -57,6 +57,7 @@ export default function PostForm({ post }: { post: Post | null }) {
         </div>
         <ImageField
           name="cover"
+          folder="blog"
           label="Cover image"
           current={post?.cover}
           hint="Shown at the top of the post and on the blog list. JPG, PNG or WebP, up to 8 MB."

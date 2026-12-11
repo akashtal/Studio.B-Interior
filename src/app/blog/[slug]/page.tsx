@@ -88,7 +88,7 @@ async function PostContent({ params }: { params: PageProps<"/blog/[slug]">["para
               width={post.coverWidth ?? 1600}
               height={post.coverHeight ?? 1000}
               unoptimized
-              priority
+              preload
             />
           </figure>
         )}

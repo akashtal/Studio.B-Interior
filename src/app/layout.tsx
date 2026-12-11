@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bodoni_Moda, Instrument_Sans, Space_Mono } from "next/font/google";
+import { Bodoni_Moda, Instrument_Sans, Playfair_Display, Space_Mono } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/Footer";
 import { site } from "@/lib/site";
@@ -8,6 +8,14 @@ const bodoni = Bodoni_Moda({
   subsets: ["latin"],
   style: ["normal", "italic"],
   variable: "--font-bodoni",
+  display: "swap",
+});
+
+// Hero copy: high-contrast transitional serif with sturdier hairlines than Bodoni, so it stays legible.
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-playfair",
   display: "swap",
 });
 
@@ -104,7 +112,14 @@ const jsonLd = {
     "Landscape design",
     "Project consultation",
   ],
-  sameAs: site.socials.map((s) => s.url).filter(Boolean),
+  // The studio's own profiles; the founder's personal LinkedIn belongs to her, below.
+  sameAs: site.socials.filter((s) => s.url && !s.person).map((s) => s.url),
+  founder: {
+    "@type": "Person",
+    name: site.founder.name,
+    jobTitle: site.founder.jobTitle,
+    sameAs: site.socials.filter((s) => s.url && s.person).map((s) => s.url),
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -112,7 +127,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en-IN"
       data-scroll-behavior="smooth"
-      className={`${bodoni.variable} ${spaceMono.variable} ${instrument.variable}`}
+      className={`${bodoni.variable} ${playfair.variable} ${spaceMono.variable} ${instrument.variable}`}
       suppressHydrationWarning
     >
       <head>

@@ -7,7 +7,7 @@ export const services = [
   { title: "Architecture & Planning", text: "Plan better with thoughtful design solutions.", Icon: IconHome },
   { title: "Interior Design", text: "Create spaces that feel like you.", Icon: IconChair },
   { title: "Renovation & Remodelling", text: "Give new life to your existing spaces.", Icon: IconHammerRoof },
-  { title: "Permission", text: "Handle legal guidelines and secure project approval.", Icon: IconApproved },
+  { title: "Building Permission", text: "Handle legal guidelines and secure project approval.", Icon: IconApproved },
   { title: "Landscape Design", text: "Blend nature beautifully with your built environment.", Icon: IconLeaf },
   { title: "Project Consultation", text: "Get expert advice before you begin.", Icon: IconChat },
 ];

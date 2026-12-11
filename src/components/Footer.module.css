@@ -16,6 +16,7 @@
   color: var(--ink);
 }
 .blurb { margin-top: 12px; max-width: 300px; }
+.socials { margin-top: 22px; }
 .col {
   display: flex;
   flex-direction: column;

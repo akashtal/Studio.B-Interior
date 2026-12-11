@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "migrate:cloudinary": "node --env-file=.env scripts/migrate-uploads-to-cloudinary.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

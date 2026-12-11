@@ -16,6 +16,7 @@ export default function ReelEditForm({ reel }: { reel: Reel }) {
       <FormMessage state={state} />
       <ImageField
         name="thumbnail"
+        folder="reels"
         label="Thumbnail"
         tall
         current={reel.poster}

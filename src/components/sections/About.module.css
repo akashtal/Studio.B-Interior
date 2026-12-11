@@ -4,29 +4,48 @@
   gap: 64px;
   align-items: center;
   padding-top: 64px;
-  padding-bottom: 120px;
+  padding-bottom: 96px;
   min-height: calc(100svh - 72px);
 }
-.copy { padding-left: 4%; max-width: 520px; }
+.copy { padding-left: 4%; max-width: 560px; }
+.eyebrow { margin-bottom: 20px; color: var(--gold); }
 .title {
   font-family: var(--serif);
   font-weight: 400;
   font-size: clamp(40px, 4vw, 56px);
   line-height: 1.05;
   color: var(--ink);
+  text-wrap: balance;
 }
 .tag {
-  margin-top: 36px;
-  font-size: 14px;
+  margin-top: 28px;
+  font-size: 13px;
   line-height: 1.5;
+  color: var(--gold);
+}
+
+/* Long-form text in Playfair (sturdier than Bodoni at reading sizes) */
+.lead,
+.para,
+.quote p {
+  font-family: var(--serif-display);
+}
+.lead {
+  margin-top: 28px;
+  font-size: clamp(20px, 1.6vw, 23px);
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: pretty;
 }
 .para {
-  margin-top: 24px;
-  font-family: var(--serif);
-  font-size: 20px;
-  line-height: 1.45;
+  margin-top: 20px;
+  font-size: 18px;
+  line-height: 1.65;
   color: var(--ink-2);
+  text-wrap: pretty;
 }
+.more { margin-top: 36px; }
+
 .photo {
   justify-self: end;
   width: 100%;
@@ -35,14 +54,52 @@
 }
 .photo img { width: 100%; height: auto; }
 
-@media (max-width: 809.98px) {
-  .wrap { grid-template-columns: 1fr; gap: 40px; padding-top: 32px; padding-bottom: 88px; }
-  .copy { padding-left: 0; }
+/* ---------- /about: the practice ---------- */
+.story {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  padding-top: 112px;
+  padding-bottom: 140px;
+}
+.storyHead { padding-left: 4%; }
+.storyTitle {
+  position: sticky;
+  top: 120px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(34px, 3.4vw, 48px);
+  line-height: 1.05;
+  color: var(--ink);
+}
+.storyBody { max-width: 620px; }
+.storyBody > .para:first-child { margin-top: 0; }
+.quote {
+  margin: 44px 0 24px;
+  padding-left: 28px;
+  border-left: 2px solid var(--gold);
+}
+.quote p {
+  font-size: clamp(24px, 2.2vw, 30px);
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--ink);
+  text-wrap: balance;
 }
 
-/* Home-page variant: same layout as /about, sitting in the page flow like the other sections */
-.home { border-top: 1px solid var(--line); }
-.home .wrap { padding-top: 120px; min-height: 0; }
 @media (max-width: 809.98px) {
-  .home .wrap { padding-top: 88px; }
+  .wrap { grid-template-columns: 1fr; gap: 40px; padding-top: 32px; padding-bottom: 64px; min-height: 0; }
+  .copy { padding-left: 0; }
+  .para { font-size: 17px; }
+  .story { grid-template-columns: 1fr; gap: 28px; padding-top: 72px; padding-bottom: 96px; }
+  .storyHead { padding-left: 0; }
+  .storyTitle { position: static; }
+  .quote { margin: 36px 0 20px; padding-left: 20px; }
+}
+
+/* Home-page variant: sits in the page flow like the other sections */
+.home { border-top: 1px solid var(--line); }
+.home .wrap { padding-top: 120px; padding-bottom: 120px; min-height: 0; }
+@media (max-width: 809.98px) {
+  .home .wrap { padding-top: 88px; padding-bottom: 88px; }
 }

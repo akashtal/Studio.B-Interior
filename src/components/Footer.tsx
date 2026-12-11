@@ -2,6 +2,7 @@ import Link from "next/link";
 import { nav, site, telHref } from "@/lib/site";
 import { waHref } from "@/lib/links";
 import LogoMark from "./Logo";
+import SocialLinks from "./SocialLinks";
 import styles from "./Footer.module.css";
 
 /** The PDF has no footer; this one uses the reference site's type and colours. */
@@ -16,6 +17,7 @@ export default function Footer() {
           <p className={`body-sm ${styles.blurb}`}>
             Architecture · Interiors · Build · Advisory — across Northeast India.
           </p>
+          <SocialLinks uid="footer" size="sm" className={styles.socials} />
         </div>
         <address className={styles.col}>
           <span className="label label-sm muted">(Studio)</span>

@@ -1,11 +1,11 @@
 import ContactForm from "@/components/ContactForm";
 import Reveal from "@/components/Reveal";
-import { IconFacebook, IconInstagram, IconMail, IconPhone, IconPin, IconYouTube } from "@/components/icons";
+import { IconMail, IconPhone, IconPin } from "@/components/icons";
+import SocialLinks from "@/components/SocialLinks";
 import { site, telHref } from "@/lib/site";
 import { CallButton, WhatsAppButton } from "@/components/ContactButtons";
 import styles from "./Contact.module.css";
 
-const socialIcons = { Instagram: IconInstagram, YouTube: IconYouTube, Facebook: IconFacebook };
 
 /** Design PDF page 6. Used on the home page (h2) and on /contact (h1). */
 export default function Contact({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) {
@@ -28,7 +28,11 @@ export default function Contact({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) 
               <span className={styles.circle}>
                 <IconMail width={22} height={22} />
               </span>
-              <a href={`mailto:${site.email}`}>{site.email}</a>
+              {/* <wbr> lets the long address wrap at the "@" on narrow phones */}
+              <a href={`mailto:${site.email}`}>
+                {site.email.split("@")[0]}
+                <wbr />@{site.email.split("@")[1]}
+              </a>
             </li>
             <li>
               <span className={styles.circle}>
@@ -64,26 +68,7 @@ export default function Contact({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) 
             <CallButton label="Call now" className={styles.quickBtn} />
           </div>
 
-          <ul className={styles.socials} aria-label="Social media">
-            {site.socials.map(({ label, url }) => {
-              const Icon = socialIcons[label];
-              const icon = <Icon width={26} height={26} />;
-              return (
-                <li key={label}>
-                  {url ? (
-                    <a href={url} target="_blank" rel="noopener noreferrer" aria-label={label} className={styles.circle}>
-                      {icon}
-                    </a>
-                  ) : (
-                    <span className={styles.circle} title={`${label} (link coming soon)`}>
-                      {icon}
-                      <span className="sr-only">{label}</span>
-                    </span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <SocialLinks uid="contact" className={styles.socials} />
         </Reveal>
 
         <Reveal id="project-form" className={styles.formCol} delay={0.12}>

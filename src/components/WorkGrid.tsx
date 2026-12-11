@@ -1,13 +1,14 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import { categories, type Category, type Project } from "@/lib/projects";
 import styles from "./WorkGrid.module.css";
 import Reveal from "@/components/Reveal";
 
 /** "Explore Our Work" cards with category filter tabs (design PDF pages 3–4). */
-export default function WorkGrid({ projects }: { projects: Project[] }) {
+export default function WorkGrid({ projects, eagerImages = 0 }: { projects: Project[]; eagerImages?: number }) {
   const [active, setActive] = useState<Category | "All">("All");
   const shown = active === "All" ? projects : projects.filter((p) => p.category === active);
 
@@ -36,7 +37,8 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                   src={p.image}
                   alt={p.alt}
                   fill
-                  sizes="(max-width: 809px) 100vw, (max-width: 1199px) 50vw, 440px"
+                  loading={i < eagerImages ? "eager" : "lazy"}
+                  sizes="(max-width: 599px) 50vw, (max-width: 1199px) 34vw, 440px"
                   className={styles.pic}
                   unoptimized={p.image.startsWith("/media/")}
                 />
@@ -47,7 +49,10 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                   <span className={styles.loc}>{p.location}</span>
                 </p>
                 <h3 className={styles.title} title={p.title}>
-                  {p.title}
+                  {/* Stretched link: the whole card opens the project's page */}
+                  <Link href={`/projects/${p.slug}`} className={styles.link}>
+                    {p.title}
+                  </Link>
                 </h3>
               </div>
             </article>

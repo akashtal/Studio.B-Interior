@@ -142,19 +142,6 @@ export const IconInstagram = (p: P) => (
   </svg>
 );
 
-export const IconYouTube = (p: P) => (
-  <svg {...base(p)}>
-    <rect x="5" y="11" width="38" height="26" rx="8" />
-    <path d="m21 18 9 6-9 6z" fill="currentColor" />
-  </svg>
-);
-
-export const IconFacebook = (p: P) => (
-  <svg {...base(p)}>
-    <path d="M27 42V26h6l1-6h-7v-4c0-2 1-3 3-3h4V7.5c-1-.2-3-.5-5-.5-5 0-8 3-8 8v5h-5v6h5v16" />
-  </svg>
-);
-
 export const IconArrowUpRight = (p: P) => (
   <svg {...base({ viewBox: "0 0 16 16", strokeWidth: 1.2, ...p })}>
     <path d="M4 12 12 4M5.5 4H12v6.5" />

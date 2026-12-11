@@ -1,6 +1,6 @@
 import Reveal from "@/components/Reveal";
 import ReelCarousel from "@/components/ReelCarousel";
-import { IconInstagram } from "@/components/icons";
+import { InstagramMark } from "@/components/SocialLinks";
 import { getReels } from "@/lib/content";
 import { site } from "@/lib/site";
 import styles from "./Reels.module.css";
@@ -27,7 +27,7 @@ export default async function Reels() {
           </div>
           {instagram && (
             <a className="btn" href={instagram} target="_blank" rel="noopener noreferrer">
-              <IconInstagram width={18} height={18} /> Follow us
+              <InstagramMark uid="reels-follow" mono width={18} height={18} /> Follow us
             </a>
           )}
         </Reveal>

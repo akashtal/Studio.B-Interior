@@ -2,6 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { destroyImage } from "./cloudinary";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // All admin-panel content lives in plain files - no database.
@@ -10,16 +11,11 @@ import path from "node:path";
 //     projects.json        project details
 //     reels.json           Instagram reels (max 10)
 //     blog/<slug>.md       one text file per blog post
-//     uploads/projects/    project images
-//     uploads/reels/       reel thumbnails
-//     uploads/blog/        blog cover images
+//     uploads/             images uploaded before the move to Cloudinary (served at /media/...)
 //
 // The folder sits OUTSIDE the code (and is git-ignored) so redeploying new code never
 // wipes what the admin added. Set STORAGE_DIR in .env to keep it somewhere else.
-// Uploaded files are served at /media/... by src/app/media/[...path]/route.ts.
-//
-// Everything that touches the disk is in this one file. To move to Vercel Blob,
-// Cloudflare R2 or S3 later, only these functions need a new implementation.
+// Uploaded images are stored on Cloudinary (src/lib/cloudinary.ts); only their URLs are kept here.
 // ─────────────────────────────────────────────────────────────────────────────
 
 // The storage folder is only known at runtime, so tell the bundler not to trace it.
@@ -28,13 +24,6 @@ export const STORAGE_DIR = path.resolve(
 );
 const UPLOADS = path.join(STORAGE_DIR, "uploads");
 
-export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
-const IMAGE_TYPES: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "image/avif": "avif",
-};
 export const MIME_BY_EXT: Record<string, string> = {
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
@@ -118,36 +107,17 @@ export async function deleteText(dir: string, name: string) {
 }
 
 // ---------- Uploaded images ----------
+//
+// New uploads go to Cloudinary (see src/lib/cloudinary.ts). Images uploaded before the switch
+// live in uploads/ and are still served at /media/... until they are moved with
+// `npm run migrate:cloudinary`.
 
-export function isImageFile(v: FormDataEntryValue | null): v is File {
-  return typeof v === "object" && v !== null && "arrayBuffer" in v && v.size > 0;
-}
-
-/** Checks the file is a real JPEG/PNG/WebP/AVIF by its first bytes, not just its name. */
-function sniff(buf: Buffer) {
-  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "image/jpeg";
-  if (buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
-  if (buf.toString("ascii", 0, 4) === "RIFF" && buf.toString("ascii", 8, 12) === "WEBP") return "image/webp";
-  if (buf.toString("ascii", 4, 12) === "ftypavif") return "image/avif";
-  return null;
-}
-
-/** Saves an uploaded image under uploads/<folder>/ and returns its public URL (/media/...). */
-export async function saveImage(folder: "projects" | "reels" | "blog", file: File) {
-  if (file.size > MAX_UPLOAD_BYTES) throw new Error("Image is larger than 8 MB.");
-  const buf = Buffer.from(await file.arrayBuffer());
-  const type = sniff(buf);
-  if (!type) throw new Error("Please upload a JPG, PNG, WebP or AVIF image.");
-  const name = `${Date.now().toString(36)}-${randomBytes(5).toString("hex")}.${IMAGE_TYPES[type]}`;
-  const dest = inside("uploads", folder, name);
-  await mkdir(path.dirname(dest), { recursive: true });
-  await writeFile(dest, buf);
-  return `/media/${folder}/${name}`;
-}
-
-/** Deletes an uploaded image by its /media/... URL. Anything else (e.g. /images/...) is left alone. */
+/** Deletes an uploaded image: Cloudinary URLs on Cloudinary, old /media/... files from disk.
+ *  Anything else (e.g. built-in /images/...) is left alone. */
 export async function deleteImage(url: string | undefined) {
-  if (!url?.startsWith("/media/")) return;
+  if (!url) return;
+  if (url.startsWith("https://res.cloudinary.com/")) return destroyImage(url);
+  if (!url.startsWith("/media/")) return;
   const rel = url.slice("/media/".length).split("/");
   await rm(inside("uploads", ...rel), { force: true });
 }

@@ -20,6 +20,7 @@
   --maxw: 1440px;
 
   --serif: var(--font-bodoni), "Bodoni Moda", serif;
+  --serif-display: var(--font-playfair), "Playfair Display", Georgia, serif;
   --mono: var(--font-space-mono), "Space Mono", monospace;
   --sans: var(--font-instrument), "Instrument Sans", sans-serif;
 }

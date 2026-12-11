@@ -1,18 +1,21 @@
 import type { NextConfig } from "next";
 
+// Uploaded images live on Cloudinary (src/lib/cloudinary.ts). Only this site's own account is allowed.
+const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
   experimental: {
-    // Admin panel image uploads (8 MB max per image, checked in src/lib/storage.ts).
-    serverActions: { bodySizeLimit: "10mb" },
+    // Admin forms only send text: images go from the browser straight to Cloudinary.
+    serverActions: { bodySizeLimit: "1mb" },
   },
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 30,
-    // All images are served from this site (public/ and /media uploads); no remote hosts allowed.
-    remotePatterns: [],
+    // Built-in images come from public/; uploads from this site's Cloudinary account only.
+    remotePatterns: cloudName ? [new URL(`https://res.cloudinary.com/${cloudName}/image/upload/**`)] : [],
   },
   async headers() {
     return [

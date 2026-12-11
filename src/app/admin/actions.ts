@@ -6,19 +6,16 @@ import { updateTag } from "next/cache";
 import { checkCredentials, endSession, isAdmin, startSession } from "@/lib/auth";
 import { autoExcerpt, parsePost, serializePost, slugify, type Post } from "@/lib/blog";
 import { TAGS } from "@/lib/content";
-import { categories, seedProjects, type Category, type Project } from "@/lib/projects";
-import { MAX_REELS, reelCode, seedReels, type Reel } from "@/lib/reels";
 import {
-  deleteImage,
-  deleteText,
-  isImageFile,
-  listText,
-  readJson,
-  readText,
-  saveImage,
-  updateJson,
-  writeText,
-} from "@/lib/storage";
+  NOT_CONFIGURED,
+  cloudinaryConfig,
+  isCloudinaryUrl,
+  uploadSignature,
+  type UploadFolder,
+} from "@/lib/cloudinary";
+import { MAX_GALLERY, categories, seedProjects, type Category, type Project, type ProjectImage } from "@/lib/projects";
+import { MAX_REELS, reelCode, seedReels, type Reel } from "@/lib/reels";
+import { deleteImage, deleteText, listText, readJson, readText, updateJson, writeText } from "@/lib/storage";
 
 export type FormState = {
   ok?: boolean;
@@ -40,6 +37,33 @@ const done = (message: string): FormState => ({ ok: true, message, at: Date.now(
 /** For actions behind a plain form (delete buttons): no session -> back to the login page. */
 async function guard() {
   if (!(await isAdmin())) redirect("/admin/login");
+}
+
+// ───────────────────────── Image uploads (Cloudinary) ─────────────────────────
+
+export type UploadSignature =
+  | { error: string }
+  | ({ error?: undefined } & ReturnType<typeof uploadSignature>);
+
+/** Signs one direct browser → Cloudinary upload. Admin only; see src/lib/cloudinary.ts. */
+export async function getUploadSignature(folder: UploadFolder): Promise<UploadSignature> {
+  if (!(await isAdmin())) return { error: "Your session has expired. Please log in again." };
+  if (!["projects", "reels", "blog"].includes(folder)) return { error: "Unknown upload folder." };
+  try {
+    return uploadSignature(folder);
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+}
+
+/** An image the admin uploaded with ImageField: hidden fields `<name>` (URL), `<name>Width`, `<name>Height`.
+ *  Returns undefined when no new image was chosen; throws if the URL isn't on this site's Cloudinary. */
+function uploadedImage(fd: FormData, name: string) {
+  const src = str(fd, name, 500);
+  if (!src) return undefined;
+  if (!isCloudinaryUrl(src))
+    throw new Error(cloudinaryConfig() ? "That image upload wasn't recognised. Please choose the image again." : NOT_CONFIGURED);
+  return { src, width: int(fd, `${name}Width`), height: int(fd, `${name}Height`) };
 }
 
 // ───────────────────────── Login ─────────────────────────
@@ -102,16 +126,16 @@ export async function savePost(_prev: FormState, fd: FormData): Promise<FormStat
   let cover = existing?.cover;
   let coverWidth = existing?.coverWidth;
   let coverHeight = existing?.coverHeight;
-  const file = fd.get("cover");
+  let oldCover: string | undefined;
   try {
-    if (isImageFile(file)) {
-      const url = await saveImage("blog", file);
-      await deleteImage(cover);
-      cover = url;
-      coverWidth = int(fd, "coverWidth");
-      coverHeight = int(fd, "coverHeight");
+    const img = uploadedImage(fd, "cover");
+    if (img) {
+      oldCover = cover;
+      cover = img.src;
+      coverWidth = img.width;
+      coverHeight = img.height;
     } else if (fd.get("removeCover") === "on") {
-      await deleteImage(cover);
+      oldCover = cover;
       cover = coverWidth = coverHeight = undefined;
     }
   } catch (e) {
@@ -131,6 +155,7 @@ export async function savePost(_prev: FormState, fd: FormData): Promise<FormStat
     body: values.body,
   };
   await writeText("blog", `${slug}.md`, serializePost(post));
+  if (oldCover !== cover) await deleteImage(oldCover);
   updateTag(TAGS.blog);
   redirect(`/admin/blog?saved=${slug}`);
 }
@@ -153,22 +178,20 @@ export async function addReel(_prev: FormState, fd: FormData): Promise<FormState
   const values = { url: str(fd, "url", 500), title: str(fd, "title", 120) };
   const code = reelCode(values.url);
   if (!code) return fail("That doesn't look like an Instagram reel link (instagram.com/reel/...).", values);
-  const thumb = fd.get("thumbnail");
-  if (!isImageFile(thumb)) return fail("Please choose a thumbnail image for this reel.", values);
+  let thumb: ReturnType<typeof uploadedImage>;
+  try {
+    thumb = uploadedImage(fd, "thumbnail");
+  } catch (e) {
+    return fail((e as Error).message, values);
+  }
+  if (!thumb) return fail("Please choose a thumbnail image for this reel.", values);
 
-  // Check the limit before saving the image, so a refused reel leaves nothing behind.
   const current = await readJson<Reel[]>("reels.json", seedReels);
   if (current.length >= MAX_REELS)
     return fail(`The website already has ${MAX_REELS} reels. Delete one before adding another.`, values);
   if (current.some((r) => reelCode(r.url) === code)) return fail("This reel is already on the website.", values);
 
-  let poster: string;
-  try {
-    poster = await saveImage("reels", thumb);
-  } catch (e) {
-    return fail((e as Error).message, values);
-  }
-
+  const poster = thumb.src;
   try {
     await updateJson<Reel[]>("reels.json", seedReels, (list) => {
       if (list.length >= MAX_REELS) throw new Error(`The website already has ${MAX_REELS} reels. Delete one first.`);
@@ -182,7 +205,6 @@ export async function addReel(_prev: FormState, fd: FormData): Promise<FormState
       return [reel, ...list];
     });
   } catch (e) {
-    await deleteImage(poster);
     return fail((e as Error).message, values);
   }
   updateTag(TAGS.reels);
@@ -204,14 +226,11 @@ export async function updateReel(_prev: FormState, fd: FormData): Promise<FormSt
     return fail("Another reel on the website already uses this link.", values);
 
   // New thumbnail is optional when editing; without one the current thumbnail stays.
-  const thumb = fd.get("thumbnail");
   let newPoster: string | undefined;
-  if (isImageFile(thumb)) {
-    try {
-      newPoster = await saveImage("reels", thumb);
-    } catch (e) {
-      return fail((e as Error).message, values);
-    }
+  try {
+    newPoster = uploadedImage(fd, "thumbnail")?.src;
+  } catch (e) {
+    return fail((e as Error).message, values);
   }
 
   let oldPoster: string | undefined;
@@ -231,7 +250,6 @@ export async function updateReel(_prev: FormState, fd: FormData): Promise<FormSt
       return next;
     });
   } catch (e) {
-    await deleteImage(newPoster);
     return fail((e as Error).message, values);
   }
   await deleteImage(oldPoster);
@@ -253,48 +271,155 @@ export async function deleteReel(fd: FormData) {
 
 // ───────────────────────── Projects ─────────────────────────
 
-export async function addProject(_prev: FormState, fd: FormData): Promise<FormState> {
-  if (!(await isAdmin())) return fail("Your session has expired. Please log in again.");
-
-  const values = {
+/** Text fields shared by "Add a project" and "Edit project". */
+function projectValues(fd: FormData) {
+  return {
     title: str(fd, "title", 120),
     category: str(fd, "category", 40),
     location: str(fd, "location", 120),
     alt: str(fd, "alt", 200),
+    year: str(fd, "year", 40),
+    area: str(fd, "area", 60),
+    scope: str(fd, "scope", 160),
+    description: String(fd.get("description") ?? "").trim().slice(0, 6000),
     featured: fd.get("featured") === "on" ? "on" : "",
   };
-  if (values.title.length < 2) return fail("Please add the project name.", values);
-  if (!categories.includes(values.category as Category)) return fail("Please choose a category.", values);
-  if (!values.location) return fail("Please add the location (e.g. Guwahati, Assam).", values);
-  const file = fd.get("image");
-  if (!isImageFile(file)) return fail("Please choose a project image.", values);
+}
+type ProjectValues = ReturnType<typeof projectValues>;
 
-  let image: string;
+function checkProject(values: ProjectValues) {
+  if (values.title.length < 2) return "Please add the project name.";
+  if (!categories.includes(values.category as Category)) return "Please choose a category.";
+  if (!values.location) return "Please add the location (e.g. Guwahati, Assam).";
+  return null;
+}
+
+/** The gallery field's photo list (JSON). New photos must be on this site's Cloudinary;
+ *  photos the project already had are kept as they are. */
+function galleryFrom(fd: FormData, existing: ProjectImage[] = []): ProjectImage[] {
+  let raw: unknown;
   try {
-    image = await saveImage("projects", file);
+    raw = JSON.parse(String(fd.get("gallery") ?? "[]"));
+  } catch {
+    throw new Error("The photo list couldn't be read. Please reload the page and try again.");
+  }
+  if (!Array.isArray(raw)) return [];
+  const known = new Set(existing.map((g) => g.src));
+  const dim = (n: unknown, d: number) => (typeof n === "number" && Number.isInteger(n) && n > 0 && n < 20000 ? n : d);
+  const out: ProjectImage[] = [];
+  for (const item of raw.slice(0, MAX_GALLERY)) {
+    const src = typeof item?.src === "string" ? item.src : "";
+    if (!known.has(src) && !isCloudinaryUrl(src)) throw new Error("One of the photos wasn't recognised. Please remove it and add it again.");
+    if (out.some((g) => g.src === src)) continue;
+    const alt = typeof item.alt === "string" ? item.alt.trim().slice(0, 200) : "";
+    out.push({ src, width: dim(item.width, 1200), height: dim(item.height, 900), alt: alt || undefined });
+  }
+  return out;
+}
+
+/** Optional detail fields: empty ones are left out of projects.json. */
+const details = (v: ProjectValues) => ({
+  description: v.description || undefined,
+  year: v.year || undefined,
+  area: v.area || undefined,
+  scope: v.scope || undefined,
+});
+
+export async function addProject(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (!(await isAdmin())) return fail("Your session has expired. Please log in again.");
+
+  const values = projectValues(fd);
+  const problem = checkProject(values);
+  if (problem) return fail(problem, values);
+
+  let cover: ReturnType<typeof uploadedImage>;
+  let gallery: ProjectImage[];
+  try {
+    cover = uploadedImage(fd, "image");
+    gallery = galleryFrom(fd);
   } catch (e) {
     return fail((e as Error).message, values);
   }
+  if (!cover) return fail("Please choose a cover image.", values);
+  const image = cover;
 
+  let slug = "";
   await updateJson<Project[]>("projects.json", seedProjects, (list) => {
     const base = slugify(values.title);
-    let slug = base;
+    slug = base;
     for (let i = 2; list.some((p) => p.slug === slug); i++) slug = `${base}-${i}`;
     const project: Project = {
       slug,
       title: values.title,
       category: values.category as Category,
       location: values.location,
-      image,
-      width: int(fd, "imageWidth") ?? 1200,
-      height: int(fd, "imageHeight") ?? 900,
+      image: image.src,
+      width: image.width ?? 1200,
+      height: image.height ?? 900,
       alt: values.alt || `${values.title}, ${values.location}`,
       featured: values.featured === "on" || undefined,
+      ...details(values),
+      gallery: gallery.length ? gallery : undefined,
     };
     return [project, ...list];
   });
   updateTag(TAGS.projects);
-  return done("Project added to the website.");
+  return done(`Project added. Its page is /projects/${slug}.`);
+}
+
+/** Edit an existing project: details, cover and gallery. Its link (/projects/<slug>) never changes. */
+export async function updateProject(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (!(await isAdmin())) return fail("Your session has expired. Please log in again.");
+
+  const slug = str(fd, "slug", 100);
+  const values = projectValues(fd);
+  const problem = checkProject(values);
+  if (problem) return fail(problem, values);
+
+  const current = (await readJson<Project[]>("projects.json", seedProjects)).find((p) => p.slug === slug);
+  if (!current) return fail("This project no longer exists. It may have been deleted.", values);
+
+  let cover: ReturnType<typeof uploadedImage>;
+  let gallery: ProjectImage[];
+  try {
+    cover = uploadedImage(fd, "image");
+    gallery = galleryFrom(fd, current.gallery);
+  } catch (e) {
+    return fail((e as Error).message, values);
+  }
+
+  let before: Project | undefined;
+  try {
+    await updateJson<Project[]>("projects.json", seedProjects, (list) => {
+      const i = list.findIndex((p) => p.slug === slug);
+      if (i === -1) throw new Error("This project no longer exists. It may have been deleted.");
+      before = list[i];
+      const next = [...list];
+      next[i] = {
+        slug,
+        title: values.title,
+        category: values.category as Category,
+        location: values.location,
+        image: cover?.src ?? before.image,
+        width: cover ? (cover.width ?? 1200) : before.width,
+        height: cover ? (cover.height ?? 900) : before.height,
+        alt: values.alt || `${values.title}, ${values.location}`,
+        featured: values.featured === "on" || undefined,
+        ...details(values),
+        gallery: gallery.length ? gallery : undefined,
+      };
+      return next;
+    });
+  } catch (e) {
+    return fail((e as Error).message, values);
+  }
+
+  // Remove photos that were replaced or taken out of the gallery.
+  const kept = new Set([cover?.src ?? before!.image, ...gallery.map((g) => g.src)]);
+  const dropped = [before!.image, ...(before!.gallery ?? []).map((g) => g.src)].filter((src) => !kept.has(src));
+  await Promise.all(dropped.map((src) => deleteImage(src)));
+  updateTag(TAGS.projects);
+  redirect(`/admin/projects?saved=${slug}`);
 }
 
 export async function deleteProject(fd: FormData) {
@@ -305,7 +430,7 @@ export async function deleteProject(fd: FormData) {
     removed = list.find((p) => p.slug === slug);
     return list.filter((p) => p.slug !== slug);
   });
-  await deleteImage(removed?.image);
+  await Promise.all([removed?.image, ...(removed?.gallery ?? []).map((g) => g.src)].map((src) => deleteImage(src)));
   updateTag(TAGS.projects);
 }
 

@@ -22,13 +22,24 @@ export const site = {
   // Hero address lines (reference layout shows a two-line address under the headline).
   heroAddress: ["BHETAPARA, GUWAHATI,", "781029 ASSAM, INDIA"],
   areaServed: "Northeast India",
-  // Add real profile URLs; icons with an empty url are still shown (as in the design) but not linked.
+  // Council of Architecture registration of the principal architect.
+  coaRegistration: "CA/2016/77143",
+  // Credentials strip (home page under the hero, and /about).
+  stats: { projects: "50+", years: "11+" },
+  // Social profiles: shown as brand icons in the Contact section and the footer, and listed for
+  // Google in the page's structured data. Tracking parameters (?si=, ?lqvp=) are left off on purpose.
+  // `person: true` marks the founder's own profile (not the studio's): it is labelled with her name
+  // and linked to her in the structured data instead of to the business.
   socials: [
     { label: "Instagram", url: "https://www.instagram.com/studio.b_architects/" },
-    { label: "YouTube", url: "" },
-    { label: "Facebook", url: "" },
-  ] as { label: "Instagram" | "YouTube" | "Facebook"; url: string }[],
+    { label: "YouTube", url: "https://www.youtube.com/@studio.barchitects" },
+    { label: "Facebook", url: "https://www.facebook.com/profile.php?id=61560454535408" },
+    { label: "LinkedIn", url: "https://www.linkedin.com/in/bidisha-bhattacharya-0a58306a/", person: true },
+  ] as { label: SocialLabel; url: string; person?: boolean }[],
+  founder: { name: "Bidisha Bhattacharya", jobTitle: "Founder & Principal Architect" },
 };
+
+export type SocialLabel = "Instagram" | "YouTube" | "Facebook" | "LinkedIn";
 
 export const nav = [
   { label: "Home", href: "/" },

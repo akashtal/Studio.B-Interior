@@ -3,9 +3,9 @@ import Header from "@/components/Header";
 import About from "@/components/sections/About";
 
 export const metadata: Metadata = {
-  title: "About — Design Rooted in Northeast India",
+  title: "About Bidisha Bhattacharya — Founder & Principal Architect",
   description:
-    "Studio.B Architects blends sustainable regional building practices with modern structural design, using regional stone, timber and sustainable features.",
+    "Bidisha Bhattacharya is the Founder and Principal Architect of Studio.B Architects in Guwahati, designing residential, commercial, hospitality and healthcare projects across Northeast India.",
   alternates: { canonical: "/about" },
 };
 

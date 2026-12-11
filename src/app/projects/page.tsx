@@ -17,7 +17,8 @@ export default async function ProjectsPage() {
       <div id="top" />
       <Header cta />
       <main id="main">
-        <Work projects={projects} headingLevel={1} />
+        {/* The first row of cards is on screen as the page opens, so those photos load first */}
+        <Work projects={projects} headingLevel={1} eagerImages={3} />
       </main>
     </>
   );

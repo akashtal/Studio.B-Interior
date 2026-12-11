@@ -28,6 +28,7 @@ export default function ReelForm() {
         </div>
         <ImageField
           name="thumbnail"
+        folder="reels"
           label="Thumbnail"
           required
           tall

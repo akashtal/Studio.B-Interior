@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Preloader from "@/components/Preloader";
 import Hero from "@/components/Hero";
+import Credentials from "@/components/Credentials";
 import Intro from "@/components/sections/Intro";
 import Services from "@/components/sections/Services";
 import Work from "@/components/sections/Work";
@@ -30,6 +31,7 @@ export default async function HomePage() {
       <div id="top" />
       <Hero />
       <main id="main">
+        <Credentials placement="home" />
         <Intro />
         <Services />
         <Work projects={projects.filter((p) => p.featured)} showViewAll />

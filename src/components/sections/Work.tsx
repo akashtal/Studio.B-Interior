@@ -10,10 +10,13 @@ export default function Work({
   projects,
   headingLevel = 2,
   showViewAll = false,
+  eagerImages = 0,
 }: {
   projects: Project[];
   headingLevel?: 1 | 2;
   showViewAll?: boolean;
+  /** How many cards to load straight away: set it where the grid is visible as the page opens. */
+  eagerImages?: number;
 }) {
   const Heading = headingLevel === 1 ? "h1" : "h2";
   return (
@@ -29,7 +32,7 @@ export default function Work({
           </p>
         </Reveal>
 
-        <WorkGrid projects={projects} />
+        <WorkGrid projects={projects} eagerImages={eagerImages} />
 
         {showViewAll && (
           <Reveal className={styles.more}>

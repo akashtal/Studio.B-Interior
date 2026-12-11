@@ -1,38 +1,129 @@
 import Image from "next/image";
+import Link from "next/link";
 import Reveal from "@/components/Reveal";
+import Credentials from "@/components/Credentials";
+import { IconArrowUpRight } from "../icons";
 import styles from "./About.module.css";
 
-/** Design PDF page 5. Used on the home page (h2) and on /about (h1). */
-export default function About({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) {
-  const Heading = headingLevel === 1 ? "h1" : "h2";
-  const onPage = headingLevel === 1;
+const photoAlt =
+  "Bidisha Bhattacharya, Founder and Principal Architect of Studio.B Architects, seated in a designed lounge interior";
+
+function Photo({ eager }: { eager: boolean }) {
   return (
-    <section id="about" className={onPage ? undefined : styles.home} aria-labelledby="about-title">
+    <Reveal as="figure" className={styles.photo} delay={0.12}>
+      <Image
+        src="/images/about-studio.jpg"
+        alt={photoAlt}
+        width={1024}
+        height={1280}
+        loading={eager ? "eager" : "lazy"}
+        sizes="(max-width: 809px) 100vw, 45vw"
+      />
+    </Reveal>
+  );
+}
+
+/** Home-page "About us": a short founder introduction that links to the full profile. */
+function AboutSummary() {
+  return (
+    <section id="about" className={styles.home} aria-labelledby="about-title">
       <div className={`container ${styles.wrap}`}>
         <Reveal className={styles.copy}>
-          <Heading id="about-title" className={styles.title}>
+          <h2 id="about-title" className={styles.title}>
             About us
-          </Heading>
-          <p className={`label ${styles.tag}`}>Design rooted in the context of Northeast India:</p>
-          <p className={styles.para}>
-            Architecture that blends sustainable regional building practices with modern structural design.
+          </h2>
+          <p className={`label ${styles.tag}`}>Founder &amp; Principal Architect</p>
+          <p className={styles.lead}>
+            Bidisha Bhattacharya is the Founder and Principal Architect of Studio.B Architects, a
+            Guwahati-based architecture and design practice.
           </p>
           <p className={styles.para}>
-            We leverage authentic materials like regional stone, timber, and sustainable features to create
-            structures that last and belong to their environment.
+            After more than five years working in Mumbai, she returned to the Northeast and founded Studio.B
+            to bring together thoughtful design, practical planning and a strong understanding of how
+            buildings are actually built.
+          </p>
+          <p className={styles.para}>
+            She believes that good architecture begins with listening to the client, understanding the site
+            and getting the fundamentals right.
+          </p>
+          <Link href="/about" className={`btn ${styles.more}`}>
+            Read Bidisha&rsquo;s story <IconArrowUpRight width={12} height={12} />
+          </Link>
+        </Reveal>
+        <Photo eager={false} />
+      </div>
+    </section>
+  );
+}
+
+/** /about: the full profile of the founder and principal architect. */
+function AboutProfile() {
+  return (
+    <section id="about" aria-labelledby="about-title">
+      <div className={`container ${styles.wrap}`}>
+        <Reveal className={styles.copy}>
+          <p className={`label ${styles.eyebrow}`}>About us</p>
+          <h1 id="about-title" className={styles.title}>
+            About Bidisha Bhattacharya
+          </h1>
+          <p className={styles.lead}>
+            Bidisha Bhattacharya is the Founder and Principal Architect of Studio.B Architects, a
+            Guwahati-based architecture and design practice.
+          </p>
+          <p className={styles.para}>
+            A graduate in Architecture in 2015, Bidisha began her professional journey in Mumbai, where she
+            spent over five years working on a diverse range of projects. Her experience includes boutique
+            and star hotels, private residences, hospitals and landscape projects, with work spanning
+            Maharashtra, Kerala, Karnataka and Goa, as well as international exposure in Dubai, Kenya and
+            Sri Lanka.
           </p>
         </Reveal>
-        <Reveal as="figure" className={styles.photo} delay={0.12}>
-          <Image
-            src="/images/about-studio.jpg"
-            alt="Studio.B Architects principal seated in a designed lounge interior"
-            width={1024}
-            height={1280}
-            loading={onPage ? "eager" : "lazy"}
-            sizes="(max-width: 809px) 100vw, 45vw"
-          />
+        <Photo eager />
+      </div>
+
+      <Credentials placement="about" />
+
+      <div className={`container ${styles.story}`}>
+        <Reveal className={styles.storyHead}>
+          <h2 className={styles.storyTitle}>The practice</h2>
+        </Reveal>
+        <Reveal className={styles.storyBody}>
+          <p className={styles.para}>
+            Returning to the Northeast, she founded Studio.B with the intention of bringing together
+            thoughtful design, practical planning and a strong understanding of how buildings are actually
+            built.
+          </p>
+          <p className={styles.para}>
+            Her work spans residential, commercial, hospitality and healthcare projects, along with interior
+            design and renovation. She believes that good architecture begins with listening to the client,
+            understanding the site and getting the fundamentals right. In a region shaped by heavy rainfall,
+            humidity and varied terrain, she pays particular attention to climate, orientation, natural
+            light, ventilation, materials and the way spaces are used every day.
+          </p>
+          <p className={styles.para}>
+            Bidisha remains closely involved throughout the design process, from the initial brief and
+            planning to detailing and site coordination.
+          </p>
+          <blockquote className={styles.quote}>
+            <p>
+              For her, the real measure of a project is not just how it looks when completed, but how well it
+              works for the people who use it.
+            </p>
+          </blockquote>
+          <p className={styles.para}>
+            Through Studio.B Architects, she continues to build a practice focused on creating thoughtful,
+            functional and enduring spaces across Northeast India.
+          </p>
+          <Link href="/contact" className={`btn btn-solid ${styles.more}`}>
+            Start your project
+          </Link>
         </Reveal>
       </div>
     </section>
   );
+}
+
+/** Used on the home page (h2, short) and on /about (h1, full profile). */
+export default function About({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) {
+  return headingLevel === 1 ? <AboutProfile /> : <AboutSummary />;
 }

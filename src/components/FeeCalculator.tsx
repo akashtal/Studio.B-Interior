@@ -437,8 +437,8 @@ export default function FeeCalculator({ config }: { config: FeeConfig }) {
             or call +91 {site.phones[0]}
           </a>
           <p className={styles.disclaimer}>
-            An estimate of our design fee only. Construction, materials, furniture and fittings are quoted separately.
-            The final fee is confirmed after a site visit.
+            The total cost is an approximate budget estimate and may vary based on your location, area, materials,
+            and other project requirements. The final cost will be confirmed after a site visit.
           </p>
         </div>
       </aside>

@@ -90,19 +90,31 @@
 
 @media (max-width: 809.98px) {
   .mark { height: 30px; }
+  /* Wordmark scales with the screen so it always fits beside the monogram (≈15em wide) */
+  .wordmark { font-size: min(20px, 4.9vw); letter-spacing: 0.16em; }
   .nav { display: block; }
+  /* All six links visible in one line: no sideways scrolling, nothing cut off */
   .nav ul {
     justify-content: space-between;
-    gap: 12px;
-    overflow-x: auto;
-    scrollbar-width: none;
+    gap: 8px;
   }
-  .nav ul::-webkit-scrollbar { display: none; }
   .nav li { flex: none; }
   .link {
-    font-size: 10.5px;
-    letter-spacing: 0.08em;
+    font-size: 10px;
+    letter-spacing: 0.06em;
     padding: 4px 0;
   }
   .cta { display: none; }
+}
+
+/* Narrow phones (e.g. 320–370px): one line no longer fits, so the links form a tidy 3 × 2 grid */
+@media (max-width: 370px) {
+  .nav ul {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    row-gap: 6px;
+  }
+  .nav li:nth-child(3n + 2) { text-align: center; }
+  .nav li:nth-child(3n) { text-align: right; }
 }

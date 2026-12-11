@@ -13,21 +13,26 @@ export default function Hero() {
       <Header />
 
       <div className={styles.copy}>
-        <h1 id="hero-title" className={styles.title}>
-          <span className="sr-only">{site.name}, architects and interior designers in Guwahati: </span>
-          Realize
-          <br />
-          <span className={styles.indent}>the true</span>
-          <br />
-          <em>beauty</em>
-          <br />
-          in homes
-        </h1>
-        <address className={`label label-sm muted ${styles.address}`}>
-          {site.heroAddress[0]}
-          <br />
-          {site.heroAddress[1]}
-        </address>
+        <div className={styles.lead}>
+          <h1 id="hero-title" className={styles.title}>
+            <span className="sr-only">{site.name}, architects and interior designers in Guwahati: </span>
+            Architecture shaped by place.{" "}
+            <em>Designed for the way you live.</em>
+          </h1>
+          <p className={styles.deck}>
+            Thoughtful architecture, refined interiors and considered renovations across Guwahati and
+            Northeast India.
+          </p>
+          <p className={styles.sectors}>
+            Residential <span aria-hidden="true">·</span> Commercial <span aria-hidden="true">·</span>{" "}
+            Hospitality <span aria-hidden="true">·</span> Interiors
+          </p>
+        </div>
+        <p className={styles.credit}>
+          <span className={styles.creditPart}>Principal Architect-led practice</span>{" "}
+          <span className={styles.rule} aria-hidden="true">|</span>{" "}
+          <span className={styles.creditPart}>Guwahati, Assam</span>
+        </p>
       </div>
 
       <div className={styles.media}>
@@ -61,7 +66,7 @@ export default function Hero() {
 
       <div className={styles.ctas}>
         <Link href="/contact" className={`btn ${styles.ctaBtn}`}>
-          (BOOK NOW)
+          Discuss your project
         </Link>
       </div>
     </section>
