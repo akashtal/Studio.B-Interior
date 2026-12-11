@@ -1,9 +1,12 @@
 "use server";
 
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
-import { checkCredentials, endSession, isAdmin, startSession } from "@/lib/auth";
+import { checkLogin, endAllSessions, endSession, isAdmin, recordLogin, startSession } from "@/lib/auth";
+import { sendEmail } from "@/lib/mailer";
+import { site } from "@/lib/site";
 import { autoExcerpt, parsePost, serializePost, slugify, type Post } from "@/lib/blog";
 import { TAGS } from "@/lib/content";
 import {
@@ -69,29 +72,83 @@ function uploadedImage(fd: FormData, name: string) {
 // ───────────────────────── Login ─────────────────────────
 
 const WINDOW_MS = 15 * 60 * 1000;
-const MAX_FAILS = 5;
+const MAX_FAILS_PER_IP = 5;
+// The IP address comes from request headers, which an attacker can fake to get a fresh 5 tries each time.
+// So there is also a site-wide limit: after this many failures in 15 minutes, all logins pause.
+const MAX_FAILS_TOTAL = 20;
 const fails = new Map<string, number[]>();
+let allFails: number[] = [];
+
+/** The visitor's address as reported by the server's own proxy (nginx sets x-real-ip; others append to x-forwarded-for). */
+function clientIp(h: Headers) {
+  const real = h.get("x-real-ip")?.trim();
+  const forwarded = h.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+  return (real || forwarded || "local").slice(0, 64);
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function login(_prev: FormState, fd: FormData): Promise<FormState> {
   const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "local";
+  const ip = clientIp(h);
+  const agent = h.get("user-agent") ?? "";
   const now = Date.now();
+  allFails = allFails.filter((t) => now - t < WINDOW_MS);
   const recent = (fails.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (recent.length >= MAX_FAILS) return fail("Too many attempts. Please wait 15 minutes and try again.");
+  if (recent.length >= MAX_FAILS_PER_IP) return fail("Too many attempts. Please wait 15 minutes and try again.");
+  if (allFails.length >= MAX_FAILS_TOTAL)
+    return fail("Login is paused for 15 minutes after too many failed attempts. Please try again later.");
 
   const user = str(fd, "username", 100);
   const pass = String(fd.get("password") ?? "").slice(0, 200);
-  if (!checkCredentials(user, pass)) {
+  const code = str(fd, "code", 12);
+  if (!(await checkLogin(user, pass, code))) {
     fails.set(ip, [...recent, now]);
-    return fail("Wrong username or password.", { username: user });
+    allFails.push(now);
+    if (fails.size > 5000) fails.clear(); // memory guard against address-spraying
+    await recordLogin({ at: now, ok: false, ip, agent });
+    await sleep(700); // slows down guessing
+    return fail("Wrong username, password or code.", { username: user });
   }
   fails.delete(ip);
-  await startSession(user);
+  await startSession({ ip, agent });
+  await recordLogin({ at: now, ok: true, ip, agent });
+  after(() => loginAlert(ip, agent, now));
   redirect("/admin");
+}
+
+/** Emails the studio after each successful sign-in on the live site, so an unknown one is noticed.
+ *  Off in development, or anywhere with ADMIN_LOGIN_ALERTS=off. */
+async function loginAlert(ip: string, agent: string, at: number) {
+  if (process.env.NODE_ENV !== "production" || process.env.ADMIN_LOGIN_ALERTS?.trim().toLowerCase() === "off") return;
+  const when = new Date(at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
+  const esc = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const lines = [
+    `Someone signed in to the ${site.name} admin panel.`,
+    `Time: ${when} (IST)`,
+    `IP address: ${ip}`,
+    `Browser: ${agent || "unknown"}`,
+    "If this wasn't you, change ADMIN_PASSWORD_HASH and ADMIN_SESSION_SECRET on the server right away; that signs everyone out.",
+  ];
+  await sendEmail({
+    fromName: `${site.name} website`,
+    to: process.env.CONTACT_TO?.trim() || site.email,
+    replyTo: { name: site.name, email: site.email },
+    subject: `New sign-in to the ${site.name} admin panel`,
+    text: lines.join("\n\n"),
+    html: lines.map((l) => `<p>${esc(l)}</p>`).join(""),
+  }).catch(() => undefined);
 }
 
 export async function logout() {
   await endSession();
+  redirect("/admin/login");
+}
+
+/** Ends every admin session on every device, including this one. */
+export async function logoutEverywhere() {
+  await guard();
+  await endAllSessions();
   redirect("/admin/login");
 }
 

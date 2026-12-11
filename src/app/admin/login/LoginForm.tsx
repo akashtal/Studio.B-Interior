@@ -5,7 +5,7 @@ import { login, type FormState } from "../actions";
 import { FormMessage, SubmitButton } from "../ui";
 import styles from "../admin.module.css";
 
-export default function LoginForm() {
+export default function LoginForm({ twoStep }: { twoStep: boolean }) {
   const [state, action] = useActionState<FormState, FormData>(login, {});
   return (
     <form action={action} className={styles.form}>
@@ -38,6 +38,24 @@ export default function LoginForm() {
           required
         />
       </div>
+      {twoStep && (
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="code">
+            6-digit code
+          </label>
+          <input
+            id="code"
+            name="code"
+            className={styles.input}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9 ]{6,7}"
+            maxLength={7}
+            placeholder="From your authenticator app"
+            required
+          />
+        </div>
+      )}
       <SubmitButton pending="Signing in…">Log in</SubmitButton>
     </form>
   );

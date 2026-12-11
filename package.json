@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "migrate:cloudinary": "node --env-file=.env scripts/migrate-uploads-to-cloudinary.mjs"
+    "migrate:cloudinary": "node --env-file=.env scripts/migrate-uploads-to-cloudinary.mjs",
+    "admin:password": "node scripts/admin-security.mjs password",
+    "admin:2fa": "node scripts/admin-security.mjs 2fa",
+    "admin:secret": "node scripts/admin-security.mjs secret"
   },
   "dependencies": {
     "next": "16.4.6",

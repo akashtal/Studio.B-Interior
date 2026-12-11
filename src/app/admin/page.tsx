@@ -4,6 +4,7 @@ import { seedProjects, type Project } from "@/lib/projects";
 import { MAX_REELS, seedReels, type Reel } from "@/lib/reels";
 import { listText, readJson, readText } from "@/lib/storage";
 import AdminShell from "./AdminShell";
+import SecurityPanel from "./SecurityPanel";
 import styles from "./admin.module.css";
 
 export default async function AdminHome() {
@@ -38,6 +39,7 @@ export default async function AdminHome() {
           <p className={styles.cardHint}>{projects.filter((p) => p.featured).length} featured on the home page.</p>
         </Link>
       </div>
+      <SecurityPanel />
     </AdminShell>
   );
 }
