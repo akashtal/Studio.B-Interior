@@ -26,6 +26,24 @@ export default function Footer() {
             <br />
             {site.address.city}, {site.address.region} {site.address.postalCode}
           </span>
+          <a
+            className={styles.mapLink}
+            href={site.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open Studio.B Architects location in Google Maps"
+          >
+            <iframe
+              className={styles.map}
+              title="Studio.B Architects location"
+              src="https://www.google.com/maps?q=Studio.B%20Architects%2C%20Pankaj%20Nagar%2C%20Bhetapara%2C%20Guwahati%2C%20Assam%20781029&output=embed"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              tabIndex={-1}
+              aria-hidden="true"
+            />
+            <span className={styles.mapLabel}>View on Google Maps ↗</span>
+          </a>
         </address>
         <div className={styles.col}>
           <span className="label label-sm muted">(Contact)</span>

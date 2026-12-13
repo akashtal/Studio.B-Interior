@@ -19,6 +19,7 @@ export const site = {
     postalCode: "781029",
     country: "IN",
   },
+  mapsUrl: "https://maps.app.goo.gl/S5RdpujLwHF4DTsi8",
   // Hero address lines (reference layout shows a two-line address under the headline).
   heroAddress: ["BHETAPARA, GUWAHATI,", "781029 ASSAM, INDIA"],
   areaServed: "Northeast India",

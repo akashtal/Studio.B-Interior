@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
-import Credentials from "@/components/Credentials";
 import { IconArrowUpRight } from "../icons";
 import styles from "./About.module.css";
 
@@ -81,7 +80,6 @@ function AboutProfile() {
         <Photo eager />
       </div>
 
-      <Credentials placement="about" />
 
       <div className={`container ${styles.story}`}>
         <Reveal className={styles.storyHead}>
