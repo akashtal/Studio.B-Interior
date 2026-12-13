@@ -8,6 +8,8 @@ export type PreloaderImage = { src: string; alt: string };
 
 // Plays once per page load, like the reference. Client-side navigation back to "/" skips it.
 let played = false;
+// Keeps the hero's entrance waiting for the intro (see Hero.module.css) until it has finished.
+let introTimer: ReturnType<typeof setTimeout> | undefined;
 
 const EXIT_AT_MS = 4100; // overlay starts fading, page scroll is released
 const DONE_AT_MS = 4900; // overlay removed
@@ -30,6 +32,10 @@ export default function Preloader({
   useEffect(() => {
     if (!show) return;
     played = true;
+    const html = document.documentElement;
+    html.dataset.intro = "";
+    clearTimeout(introTimer);
+    introTimer = setTimeout(() => delete html.dataset.intro, 7000);
 
     // The intro always opens on the first screen: undo the browser's reload scroll restoration
     // (which can also make a lower, lazy image the LCP element). Deep links like /#services are kept.
@@ -92,6 +98,7 @@ export default function Preloader({
     <div
       ref={ref}
       className={styles.overlay}
+      data-preloader=""
       aria-hidden="true"
       style={{ ["--len" as string]: wordmark.length }}
     >

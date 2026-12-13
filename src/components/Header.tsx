@@ -7,10 +7,21 @@ import styles from "./Header.module.css";
  * Reference-style header: wordmark left, monospace caps links right.
  * On phones the links sit in one line directly under the wordmark (no menu button).
  * `cta` adds the design PDF's "Start your project" button (inner pages, tablet/desktop).
+ * `variant="hero"` is the home hero's header: Garamond wordmark, sans caps links with the current
+ * page underlined in gold, and an outlined "Contact us" button.
  */
-export default function Header({ cta = false }: { cta?: boolean }) {
+export default function Header({
+  cta = false,
+  variant = "default",
+  current,
+}: {
+  cta?: boolean;
+  variant?: "default" | "hero";
+  current?: string;
+}) {
+  const hero = variant === "hero";
   return (
-    <header className={styles.header}>
+    <header className={`${styles.header} ${hero ? styles.hero : ""}`}>
       <Link href="/" className={styles.brand} aria-label={`${site.name} home`}>
         <LogoMark size={34} className={styles.mark} eager alt="" />
         <span className={styles.wordmark}>{site.wordmark}</span>
@@ -20,15 +31,19 @@ export default function Header({ cta = false }: { cta?: boolean }) {
         <ul>
           {nav.map((item) => (
             <li key={item.label}>
-              <Link href={item.href} className={`label ${styles.link}`}>
+              <Link
+                href={item.href}
+                className={`label ${styles.link}`}
+                aria-current={current === item.href ? "page" : undefined}
+              >
                 {item.label}
               </Link>
             </li>
           ))}
         </ul>
         {cta && (
-          <Link href="/contact" className={`btn btn-solid ${styles.cta}`}>
-            Start your project
+          <Link href="/contact" className={hero ? `btn ${styles.ctaOutline}` : `btn btn-solid ${styles.cta}`}>
+            {hero ? "Contact us" : "Start your project"}
           </Link>
         )}
       </nav>

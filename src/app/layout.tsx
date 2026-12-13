@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bodoni_Moda, Instrument_Sans, Playfair_Display, Space_Mono } from "next/font/google";
+import { Bodoni_Moda, Cormorant_Garamond, Instrument_Sans, Lato, Playfair_Display, Space_Mono } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/Footer";
 import { site } from "@/lib/site";
@@ -16,6 +16,22 @@ const playfair = Playfair_Display({
   subsets: ["latin"],
   style: ["normal", "italic"],
   variable: "--font-playfair",
+  display: "swap",
+});
+
+// Home hero: Garamond-style display serif and a clean humanist sans for its nav, copy and buttons.
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+
+const lato = Lato({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-lato",
   display: "swap",
 });
 
@@ -127,7 +143,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en-IN"
       data-scroll-behavior="smooth"
-      className={`${bodoni.variable} ${playfair.variable} ${spaceMono.variable} ${instrument.variable}`}
+      className={`${bodoni.variable} ${playfair.variable} ${cormorant.variable} ${lato.variable} ${spaceMono.variable} ${instrument.variable}`}
       suppressHydrationWarning
     >
       <head>

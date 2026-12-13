@@ -23,6 +23,8 @@
   --serif-display: var(--font-playfair), "Playfair Display", Georgia, serif;
   --mono: var(--font-space-mono), "Space Mono", monospace;
   --sans: var(--font-instrument), "Instrument Sans", sans-serif;
+  --serif-hero: var(--font-cormorant), "Cormorant Garamond", Garamond, serif;
+  --sans-hero: var(--font-lato), Lato, "Helvetica Neue", sans-serif;
 }
 
 @media (max-width: 1199.98px) {
