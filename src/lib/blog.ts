@@ -11,11 +11,21 @@ export type Post = {
   cover?: string;
   coverWidth?: number;
   coverHeight?: number;
+  /** Blog-card details (all optional): "Journal by Studio.B · <category>", a large subtitle under the
+   *  title, a byline such as "A practical guide by Studio.B Architects", and a small label pill
+   *  shown on the cover photo (e.g. the photographer or brand). */
+  category?: string;
+  subtitle?: string;
+  byline?: string;
+  imageTag?: string;
   /** Post text. Blank line = new paragraph; "## " heading; "### " sub-heading; "- " bullet. */
   body: string;
 };
 
 export type PostMeta = Omit<Post, "body">;
+
+/** Suggestions offered for the category field in the admin panel (any text is allowed). */
+export const BLOG_CATEGORIES = ["Architecture", "Interiors", "Renovation", "Landscape", "Guides", "Project stories"];
 
 export function slugify(s: string) {
   return (

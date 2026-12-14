@@ -23,7 +23,7 @@ export default function CostGuide() {
           <span className={`rule ${styles.rule}`} aria-hidden="true" />
           <p className={`body ${styles.intro}`}>
             Our design fee is based on the size and type of space. Pick what you’re planning, enter the area and get an
-            instant estimate. Fees start from {inr.format(lowest)} per sq ft.
+            instant estimate.
           </p>
         </Reveal>
 

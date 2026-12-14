@@ -1,24 +1,17 @@
 import Link from "next/link";
-import {
-  IconAdvisory,
-  IconArrowUpRight,
-  IconCommercial,
-  IconHome,
-  IconHospitality,
-  IconQuestion,
-  IconRenovate,
-} from "../icons";
+import { IconArrowUpRight } from "../icons";
+import { PlanAdvisory, PlanCommercial, PlanHome, PlanHospitality, PlanRenovate, PlanUnsure } from "../PlanIcons";
 import styles from "./Intro.module.css";
 import Reveal from "@/components/Reveal";
 import HouseBuild from "@/components/HouseBuild";
 
 const plans = [
-  { label: "Build a home", type: "build-home", Icon: IconHome },
-  { label: "Renovate a home", type: "renovate-home", Icon: IconRenovate },
-  { label: "Build commercial", type: "commercial", Icon: IconCommercial },
-  { label: "Create hospitality", type: "hospitality", Icon: IconHospitality },
-  { label: "Property advisory", type: "advisory", Icon: IconAdvisory },
-  { label: "I'm not sure where to start", type: "not-sure", Icon: IconQuestion },
+  { label: "Build a home", type: "build-home", Icon: PlanHome },
+  { label: "Renovate a home", type: "renovate-home", Icon: PlanRenovate },
+  { label: "Build commercial", type: "commercial", Icon: PlanCommercial },
+  { label: "Create hospitality", type: "hospitality", Icon: PlanHospitality },
+  { label: "Property advisory", type: "advisory", Icon: PlanAdvisory },
+  { label: "I'm not sure where to start", type: "not-sure", Icon: PlanUnsure },
 ];
 
 /** Design PDF page 1: intro + "What are you planning?" */
@@ -38,9 +31,10 @@ export default function Intro() {
             One trusted team to help you plan, design and build better spaces across Northeast India.
           </p>
           <div className={styles.actions}>
-            <Link href="/contact" className="btn btn-solid">
+            {/* Scrolls down to "Spaces designed around you." (Services section, id="services") */}
+            <a href="#services" className="btn btn-solid">
               Start your project
-            </Link>
+            </a>
             <Link href="/contact" className="btn">
               Talk to an architect <IconArrowUpRight width={12} height={12} />
             </Link>
@@ -60,8 +54,10 @@ export default function Intro() {
           {plans.map(({ label, type, Icon }, i) => (
             <Reveal as="li" key={type} delay={i * 0.06}>
               <Link href={`/contact?type=${type}`} className={styles.tile}>
-                <span className={styles.tileIcon}>
-                  <Icon width={56} height={56} />
+                <span className={styles.tileIcon} aria-hidden="true">
+                  <span className={styles.medal}>
+                    <Icon width={62} height={62} />
+                  </span>
                 </span>
                 <span className={`label ${styles.tileLabel}`}>{label}</span>
               </Link>

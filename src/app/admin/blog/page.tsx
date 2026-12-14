@@ -45,7 +45,7 @@ export default async function AdminBlog({ searchParams }: PageProps<"/admin/blog
               <div>
                 <p className={styles.rowTitle}>{p.title}</p>
                 <p className={styles.rowMeta}>
-                  {formatDate(p.date)} · /blog/{p.slug}
+                  {p.category ? `${p.category} · ` : ""}{formatDate(p.date)} · /blog/{p.slug}
                 </p>
               </div>
               <div className={styles.rowActions}>

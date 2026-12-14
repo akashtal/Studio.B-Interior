@@ -1,0 +1,127 @@
+/* Blog card, after the "Before you build." reference: white card, photo on top with a dark label
+   pill, a grey caps kicker, a bold caps title, a large subtitle and a quiet grey byline. */
+.card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid rgba(40, 30, 26, 0.1);
+  border-radius: 22px;
+  color: #141210;
+  transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out);
+}
+a.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 44px -26px rgba(60, 36, 20, 0.4);
+}
+a.card:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--panel-2);
+}
+.media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s var(--ease-out);
+}
+a.card:hover .media img { transform: scale(1.04); }
+.noImg {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  background: var(--ink);
+  color: var(--gold);
+  font-family: var(--serif);
+  font-size: 40px;
+  font-style: italic;
+}
+.pill {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  max-width: calc(100% - 32px);
+  padding: 7px 15px 8px;
+  border-radius: 999px;
+  background: rgba(28, 24, 22, 0.74);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 24px 24px;
+  font-family: var(--sans);
+}
+.eyebrow {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #6d6662;
+}
+.title {
+  margin-top: 12px;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(25px, 2.2vw, 32px);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  color: #141210;
+  overflow-wrap: anywhere;
+}
+.lead {
+  margin-top: 12px;
+  font-size: clamp(18px, 1.45vw, 21px);
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  color: #1d1a18;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+.byline {
+  margin-top: auto;
+  padding-top: 18px;
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: #77706b;
+}
+
+@media (max-width: 809.98px) {
+  .card { border-radius: 18px; }
+  .body { padding: 18px 18px 20px; }
+}
+/* Phones: two cards per row on the Blog page, so the type steps down to fit ~160px cards */
+@media (max-width: 599.98px) {
+  .card { border-radius: 14px; }
+  .media { aspect-ratio: 4 / 3; }
+  .pill { left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 4px 9px 5px; font-size: 10.5px; }
+  .body { padding: 11px 11px 13px; }
+  .eyebrow { font-size: 8.5px; letter-spacing: 0.04em; }
+  .title { margin-top: 7px; font-size: 16.5px; line-height: 1.05; }
+  .lead { margin-top: 7px; font-size: 13px; line-height: 1.3; -webkit-line-clamp: 4; line-clamp: 4; }
+  .byline { padding-top: 10px; font-size: 10.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .media img { transition: none; }
+}

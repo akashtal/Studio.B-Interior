@@ -125,6 +125,7 @@ export function ImageField({
   tall,
   current,
   folder,
+  onPreview,
 }: {
   name: string;
   label: string;
@@ -133,8 +134,14 @@ export function ImageField({
   tall?: boolean;
   current?: string;
   folder: UploadFolder;
+  /** Called with the image being shown (a local preview while uploading), e.g. for a live card preview. */
+  onPreview?: (url: string | undefined) => void;
 }) {
-  const [preview, setPreview] = useState<string | undefined>(current);
+  const [preview, setPreviewState] = useState<string | undefined>(current);
+  const setPreview = (url: string | undefined) => {
+    setPreviewState(url);
+    onPreview?.(url);
+  };
   const [uploaded, setUploaded] = useState<Uploaded | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState("");

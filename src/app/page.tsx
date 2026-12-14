@@ -10,11 +10,17 @@ import Reels from "@/components/sections/Reels";
 import About from "@/components/sections/About";
 import Contact from "@/components/sections/Contact";
 import { getProjects } from "@/lib/content";
+import type { Project } from "@/lib/projects";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
+
+/** Home page shows 6 projects: the featured ones first, topped up with the rest if fewer are featured. */
+const HOME_PROJECTS = 6;
+const homeProjects = (all: Project[]) =>
+  [...all.filter((p) => p.featured), ...all.filter((p) => !p.featured)].slice(0, HOME_PROJECTS);
 
 export default async function HomePage() {
   const projects = await getProjects();
@@ -34,7 +40,7 @@ export default async function HomePage() {
         <Credentials placement="home" />
         <Intro />
         <Services />
-        <Work projects={projects.filter((p) => p.featured)} showViewAll />
+        <Work projects={homeProjects(projects)} showViewAll />
         <CostGuide />
         <Reels />
         <About />

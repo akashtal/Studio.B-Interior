@@ -70,18 +70,82 @@
   pointer-events: none;
 }
 
+/* Step tracker: icon badges joined by a hairline that fills with gold as the house builds */
 .steps {
-  margin-top: 14px;
+  margin: 18px auto 0;
   display: flex;
   justify-content: center;
-  gap: 28px;
+  align-items: flex-start;
+  gap: 0;
+  max-width: 440px;
 }
-.steps span {
+.step {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   color: var(--ink-muted);
   transition: color 0.5s var(--ease-out);
 }
-.steps span[data-active] { color: var(--gold); }
+/* connector to the previous step */
+.step + .step::before,
+.step + .step::after {
+  content: "";
+  position: absolute;
+  top: 19px;
+  right: calc(50% + 26px);
+  left: calc(-50% + 26px);
+  height: 1px;
+  background: var(--line);
+}
+.step + .step::after {
+  background: linear-gradient(90deg, var(--gold), #f3c47a);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.7s var(--ease-out);
+}
+.step + .step[data-active]::after { transform: scaleX(1); }
+
+.stepDot {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink-muted);
+  transition: background 0.5s var(--ease-out), color 0.5s, border-color 0.5s, box-shadow 0.5s, transform 0.5s var(--ease-out);
+}
+.step[data-active] .stepDot {
+  color: var(--gold);
+  border-color: rgba(232, 150, 30, 0.55);
+  background: radial-gradient(circle at 32% 28%, #fffaf1, #f8e8cc);
+}
+.step[data-current] .stepDot {
+  color: #fffaf1;
+  border-color: transparent;
+  background: radial-gradient(circle at 32% 28%, #f6b14e, var(--gold) 55%, #c9790f);
+  box-shadow: 0 0 0 5px rgba(232, 150, 30, 0.14), 0 10px 20px -10px rgba(176, 106, 26, 0.7);
+  transform: scale(1.06);
+}
+.stepText { display: flex; align-items: baseline; gap: 6px; }
+.stepNum {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14px;
+  line-height: 1;
+  color: inherit;
+  opacity: 0.8;
+}
+.stepLabel { color: inherit; }
+.step[data-active] { color: var(--ink); }
+.step[data-active] .stepNum { color: var(--gold); opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   :global(.js) .stage { --p: 1; }
+  .step, .stepDot, .step + .step::after { transition: none; }
 }

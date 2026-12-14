@@ -160,6 +160,10 @@ export async function savePost(_prev: FormState, fd: FormData): Promise<FormStat
   const values = {
     title: str(fd, "title", 160),
     excerpt: str(fd, "excerpt", 300),
+    category: str(fd, "category", 60),
+    subtitle: str(fd, "subtitle", 200),
+    byline: str(fd, "byline", 120),
+    imageTag: str(fd, "imageTag", 40),
     body: String(fd.get("body") ?? "").trim().slice(0, 100_000),
   };
   const editing = str(fd, "slug", 100);
@@ -206,6 +210,10 @@ export async function savePost(_prev: FormState, fd: FormData): Promise<FormStat
     date: existing?.date ?? now,
     updated: existing ? now : undefined,
     excerpt: values.excerpt || autoExcerpt(values.body),
+    category: values.category || undefined,
+    subtitle: values.subtitle || undefined,
+    byline: values.byline || undefined,
+    imageTag: values.imageTag || undefined,
     cover,
     coverWidth,
     coverHeight,

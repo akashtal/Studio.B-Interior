@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import styles from "./HouseBuild.module.css";
+import { StepDesign, StepLines, StepSketch } from "./PlanIcons";
 
 /*
  * "From the first idea to the final space": the house designs itself as you scroll.
@@ -58,6 +59,7 @@ const strokes: Stroke[] = [
 ];
 
 const stages = ["Lines", "Sketch", "Design"] as const;
+const stepIcons = [StepLines, StepSketch, StepDesign];
 
 export default function HouseBuild() {
   const ref = useRef<HTMLDivElement>(null);
@@ -239,11 +241,25 @@ export default function HouseBuild() {
       </div>
 
       <figcaption className={styles.steps}>
-        {stages.map((label, i) => (
-          <span key={label} className="label label-sm" data-active={i <= stage ? "" : undefined}>
-            ({String(i + 1).padStart(2, "0")}) {label}
-          </span>
-        ))}
+        {stages.map((label, i) => {
+          const Icon = stepIcons[i];
+          return (
+            <span
+              key={label}
+              className={styles.step}
+              data-active={i <= stage ? "" : undefined}
+              data-current={i === stage ? "" : undefined}
+            >
+              <span className={styles.stepDot}>
+                <Icon width={18} height={18} />
+              </span>
+              <span className={styles.stepText}>
+                <span className={styles.stepNum}>{String(i + 1).padStart(2, "0")}</span>
+                <span className={`label label-sm ${styles.stepLabel}`}>{label}</span>
+              </span>
+            </span>
+          );
+        })}
       </figcaption>
     </figure>
   );

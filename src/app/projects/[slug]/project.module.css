@@ -48,7 +48,10 @@
   overflow: hidden;
   background: var(--panel-2);
 }
-.cover img { display: block; width: 100%; height: auto; max-height: 84svh; object-fit: cover; }
+/* The whole photo is always shown: portrait covers are fitted to the screen height and centred,
+   with the rounded frame hugging the image instead of cropping it. */
+.cover { width: fit-content; max-width: 100%; margin-inline: auto; }
+.cover img { display: block; width: auto; max-width: 100%; height: auto; max-height: 84svh; object-fit: contain; }
 
 /* About the project */
 .story {

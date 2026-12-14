@@ -75,10 +75,13 @@ async function PostContent({ params }: { params: PageProps<"/blog/[slug]">["para
           <Link href="/blog" className={`label ${styles.back}`}>
             ← All posts
           </Link>
-          <p className="label muted">
+          <p className={styles.kicker}>Journal by Studio.B{post.category ? ` · ${post.category}` : ""}</p>
+          <h1 className={styles.articleTitle}>{post.title}</h1>
+          {post.subtitle && <p className={styles.subtitle}>{post.subtitle}</p>}
+          <p className={styles.byline}>
+            {post.byline && <>{post.byline} · </>}
             <time dateTime={post.date}>{formatDate(post.date)}</time>
           </p>
-          <h1 className={styles.articleTitle}>{post.title}</h1>
         </header>
         {post.cover && (
           <figure className={styles.cover}>
