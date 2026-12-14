@@ -3,9 +3,7 @@ import Reveal from "@/components/Reveal";
 import { getFeeConfig } from "@/lib/fees";
 import styles from "./CostGuide.module.css";
 
-const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
-
-/** Interior design fee calculator with supporting notes. Prices come from .env (see src/lib/fees.ts). */
+/** Cost calculator. Prices come from .env (see src/lib/fees.ts). */
 export default function CostGuide() {
   const config = getFeeConfig();
 
