@@ -42,4 +42,3 @@ next-env.d.ts
 !.env.example
 
 # admin panel content (blog, projects, reels, uploads)
-/storage
