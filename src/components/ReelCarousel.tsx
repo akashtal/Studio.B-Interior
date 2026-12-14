@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { reelEmbedUrl, type Reel } from "@/lib/reels";
+import { playerVideoUrl, previewVideoUrl, reelEmbedUrl, type Reel } from "@/lib/reels";
 import { IconInstagram } from "@/components/icons";
 import styles from "./sections/Reels.module.css";
 
@@ -23,7 +23,7 @@ function PreviewVideo({ reel }: { reel: Reel }) {
     <video
       ref={ref}
       className={styles.media}
-      src={reel.video}
+      src={previewVideoUrl(reel.video!)}
       poster={reel.poster}
       muted
       loop
@@ -68,7 +68,7 @@ function Player({ reel, label }: { reel: Reel; label: string }) {
     return (
       <video
         className={styles.playerVideo}
-        src={reel.video}
+        src={playerVideoUrl(reel.video)}
         poster={reel.poster}
         controls
         autoPlay

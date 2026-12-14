@@ -1,0 +1,20 @@
+# Firebase App Hosting settings for the live site. Setup steps: FIREBASE_DEPLOY.md.
+# Secret values (admin login, Cloudinary, email, Instagram) are NOT kept here: add them in the
+# Firebase console (App Hosting → this backend → Settings → Environment), as described there.
+
+runConfig:
+  # 0 = the server sleeps when nobody visits (no cost); the first visit after that waits a few seconds.
+  # Set to 1 to keep it always awake (billed around the clock).
+  minInstances: 0
+  # Keep this at 1: the site caches content in memory and an admin save refreshes that one server.
+  maxInstances: 1
+  concurrency: 80
+  cpu: 1
+  memoryMiB: 512
+
+env:
+  # Save admin content in Firestore (src/lib/storage.ts).
+  - variable: STORAGE
+    value: firestore
+    availability:
+      - RUNTIME

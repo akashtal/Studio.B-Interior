@@ -42,3 +42,16 @@ next-env.d.ts
 !.env.example
 
 # admin panel content (blog, projects, reels, uploads)
+
+# Instagram connection (login key) - never commit
+/storage/instagram.json
+
+
+# Private admin data (kept locally or in Firestore, never in git)
+/storage/admin-sessions.json
+/storage/admin-log.json
+
+# Firebase CLI
+.firebase/
+firebase-debug.log
+firestore-debug.log

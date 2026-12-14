@@ -6,19 +6,16 @@ import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import PostBody from "@/components/PostBody";
 import { formatDate } from "@/lib/blog";
-import { getPost, getPosts } from "@/lib/content";
+import { getPost, liveContent } from "@/lib/content";
 import { site } from "@/lib/site";
 import styles from "../blog.module.css";
 
-// Posts that exist at build time are prerendered; posts published later from the admin panel
-// are rendered on their first visit and then cached. With Cache Components the list must not
-// be empty, so a placeholder is used when there are no posts yet (it renders a 404).
-export async function generateStaticParams() {
-  const posts = await getPosts();
-  return posts.length ? posts.map((p) => ({ slug: p.slug })) : [{ slug: "_" }];
-}
+// No per-post pages are built ahead of time: every post uses the same pre-built frame (header)
+// and its content renders per visit from the cached data (see liveContent in src/lib/content.ts).
+// That way an edit in the admin panel shows on the next visit, and survives server restarts.
 
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
+  await liveContent();
   const post = await getPost((await params).slug);
   if (!post) return { title: "Post not found" };
   return {
@@ -52,6 +49,7 @@ export default function PostPage({ params }: PageProps<"/blog/[slug]">) {
 }
 
 async function PostContent({ params }: { params: PageProps<"/blog/[slug]">["params"] }) {
+  await liveContent();
   const post = await getPost((await params).slug);
   if (!post) notFound();
 

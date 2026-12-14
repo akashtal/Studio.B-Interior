@@ -1,12 +1,13 @@
 import Reveal from "@/components/Reveal";
 import ReelCarousel from "@/components/ReelCarousel";
 import { InstagramMark } from "@/components/SocialLinks";
-import { getReels } from "@/lib/content";
+import { getReels, liveContent } from "@/lib/content";
 import { site } from "@/lib/site";
 import styles from "./Reels.module.css";
 
 /** Instagram reels carousel on the home page. Reels are managed in the admin panel (/admin/reels). */
 export default async function Reels() {
+  await liveContent();
   const reels = await getReels();
   if (reels.length === 0) return null;
   const instagram = site.socials.find((s) => s.label === "Instagram")?.url;

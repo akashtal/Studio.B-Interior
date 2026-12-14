@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
-import { getPosts, getProjects } from "@/lib/content";
+import { getPosts, getProjects, liveContent } from "@/lib/content";
 import { site } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await liveContent();
   const routes: { path: string; priority: number }[] = [
     { path: "", priority: 1 },
     { path: "/projects", priority: 0.9 },

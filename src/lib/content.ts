@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { connection } from "next/server";
 import { parsePost, type Post, type PostMeta } from "./blog";
 import { seedProjects, type Project } from "./projects";
 import { seedReels, type Reel } from "./reels";
@@ -9,6 +10,19 @@ import { listText, readJson, readText } from "./storage";
 // change, so the site shows new content straight away without re-reading files on every visit.
 
 export const TAGS = { projects: "projects", reels: "reels", blog: "blog" } as const;
+
+/**
+ * Call at the top of any page part that shows admin content (inside a <Suspense>).
+ *
+ * It makes that part render for each visit instead of being baked into a page built ahead of
+ * time. The data itself still comes from the cached getters below, so this is cheap. It is
+ * needed on Firebase App Hosting: its server restarts from the build whenever it has been idle,
+ * so content baked in at build time would come back after every restart, undoing admin edits.
+ * The page frame (header, design) is still built ahead of time.
+ */
+export async function liveContent() {
+  await connection();
+}
 
 export async function getProjects(): Promise<Project[]> {
   "use cache";

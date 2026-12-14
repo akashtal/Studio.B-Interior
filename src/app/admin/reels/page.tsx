@@ -5,6 +5,8 @@ import { readJson } from "@/lib/storage";
 import AdminShell from "../AdminShell";
 import { deleteReel } from "../actions";
 import { ConfirmButton } from "../ui";
+import { instagramStatus } from "@/lib/instagram";
+import InstagramPanel from "./InstagramPanel";
 import ReelEditForm from "./ReelEditForm";
 import ReelForm from "./ReelForm";
 import styles from "../admin.module.css";
@@ -12,8 +14,9 @@ import styles from "../admin.module.css";
 export const metadata: Metadata = { title: "Instagram Reels" };
 
 export default async function AdminReels({ searchParams }: PageProps<"/admin/reels">) {
-  const { edit, saved } = await searchParams;
+  const { edit, saved, ig } = await searchParams;
   const reels = await readJson<Reel[]>("reels.json", seedReels);
+  const igConnected = (await instagramStatus()).connected;
   const full = reels.length >= MAX_REELS;
   const editing = typeof edit === "string" ? reels.find((r) => r.id === edit) : undefined;
 
@@ -28,6 +31,7 @@ export default async function AdminReels({ searchParams }: PageProps<"/admin/ree
           Reel updated. The website shows the change now.
         </p>
       )}
+      <InstagramPanel reels={reels} full={full} result={typeof ig === "string" ? ig : undefined} />
       <div className={styles.grid2}>
         <div>
           <div className={`${styles.meter} ${full ? styles.meterFull : ""}`} style={{ marginBottom: 20 }}>
@@ -102,7 +106,7 @@ export default async function AdminReels({ searchParams }: PageProps<"/admin/ree
                   The website already has {MAX_REELS} reels, the maximum. Delete one to add a new reel.
                 </p>
               ) : (
-                <ReelForm />
+                <ReelForm igConnected={igConnected} />
               )}
             </>
           )}

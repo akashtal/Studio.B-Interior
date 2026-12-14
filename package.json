@@ -1,5 +1,5 @@
 {
-  "name": "studio-b",
+  "name": "studio-b-interior",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -13,6 +13,7 @@
     "admin:secret": "node scripts/admin-security.mjs secret"
   },
   "dependencies": {
+    "@google-cloud/firestore": "^9.4.1",
     "next": "16.4.6",
     "nodemailer": "^10.6.1",
     "react": "19.3.0",

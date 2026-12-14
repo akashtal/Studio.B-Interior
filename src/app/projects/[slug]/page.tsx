@@ -6,23 +6,19 @@ import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import ProjectGallery from "@/components/ProjectGallery";
 import Reveal from "@/components/Reveal";
-import { getProject, getProjects } from "@/lib/content";
+import { getProject, liveContent } from "@/lib/content";
 import { paragraphs, type Project } from "@/lib/projects";
 import { site } from "@/lib/site";
 import styles from "./project.module.css";
 
-// Projects that exist at build time are prerendered; projects added later in the admin panel are
-// rendered on their first visit and then cached (same pattern as the blog).
-export async function generateStaticParams() {
-  const projects = await getProjects();
-  return projects.length ? projects.map((p) => ({ slug: p.slug })) : [{ slug: "_" }];
-}
+// Same as the blog: one pre-built frame for every project, content rendered per visit.
 
 const summary = (p: Project) =>
   paragraphs(p.description)[0]?.slice(0, 160) ??
   `${p.title}: a ${p.category.toLowerCase()} project by ${site.name} in ${p.location}.`;
 
 export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
+  await liveContent();
   const found = await getProject((await params).slug);
   if (!found) return { title: "Project not found" };
   const { project: p } = found;
@@ -52,6 +48,7 @@ export default function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
 const raw = (src: string) => src.startsWith("/media/");
 
 async function ProjectContent({ params }: { params: PageProps<"/projects/[slug]">["params"] }) {
+  await liveContent();
   const found = await getProject((await params).slug);
   if (!found) notFound();
   const { project: p, prev, next, total } = found;

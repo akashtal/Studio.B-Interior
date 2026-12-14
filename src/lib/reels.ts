@@ -1,7 +1,7 @@
 // Instagram reels for the "Spaces in motion" carousel on the home page.
 // The live list is managed in the admin panel (/admin/reels) and saved to storage/reels.json.
 
-export const MAX_REELS = 10;
+export const MAX_REELS = 15;
 
 export type Reel = {
   id: string;
@@ -10,8 +10,11 @@ export type Reel = {
   title?: string;
   /** Thumbnail uploaded in the admin panel (/media/reels/...). */
   poster?: string;
-  /** Optional self-hosted .mp4; when set, the player uses it instead of Instagram's player. */
+  /** Optional self-hosted .mp4; when set, the player uses it instead of Instagram's player.
+   *  Reels added from the Instagram connection get a copy on Cloudinary automatically. */
   video?: string;
+  /** Instagram's id for the reel, when it was filled in from the Instagram connection. */
+  igId?: string;
   createdAt: string;
 };
 
@@ -43,4 +46,18 @@ export function reelEmbedUrl(url: string) {
   if (!m) return null;
   const kind = m[1].toLowerCase() === "reels" ? "reel" : m[1].toLowerCase();
   return `https://www.instagram.com/${kind}/${m[2]}/embed/`;
+}
+
+/** For the small looping preview in a carousel card: a light, silent, shorter version of a
+ *  Cloudinary video (Cloudinary makes it on first request). Other URLs are returned unchanged. */
+export function previewVideoUrl(url: string) {
+  return url.replace(
+    /^(https:\/\/res\.cloudinary\.com\/[\w-]+\/video\/upload\/)/,
+    "$1c_limit,w_540,q_auto:low,ac_none,du_15/"
+  );
+}
+
+/** Full-quality playback, sized for a phone-shaped player. Other URLs are returned unchanged. */
+export function playerVideoUrl(url: string) {
+  return url.replace(/^(https:\/\/res\.cloudinary\.com\/[\w-]+\/video\/upload\/)/, "$1c_limit,w_1080,q_auto/");
 }

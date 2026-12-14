@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Header from "@/components/Header";
 import Reveal from "@/components/Reveal";
 import BlogCard from "@/components/BlogCard";
-import { getPosts } from "@/lib/content";
+import { getPosts, liveContent } from "@/lib/content";
 import styles from "./blog.module.css";
 
 export const metadata: Metadata = {
@@ -12,8 +13,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/blog" },
 };
 
-export default async function BlogPage() {
-  const posts = await getPosts();
+export default function BlogPage() {
   return (
     <>
       <div id="top" />
@@ -30,18 +30,26 @@ export default async function BlogPage() {
           </p>
         </Reveal>
 
-        {posts.length === 0 ? (
-          <p className={`body ${styles.empty}`}>Our first articles are on their way. Check back soon.</p>
-        ) : (
-          <ul className={styles.grid}>
-            {posts.map((p, i) => (
-              <Reveal as="li" key={p.slug} delay={(i % 3) * 0.08}>
-                <BlogCard post={p} href={`/blog/${p.slug}`} eager={i < 3} />
-              </Reveal>
-            ))}
-          </ul>
-        )}
+        <Suspense fallback={<div className={styles.grid} aria-busy="true" />}>
+          <PostList />
+        </Suspense>
       </main>
     </>
+  );
+}
+
+async function PostList() {
+  await liveContent();
+  const posts = await getPosts();
+  return posts.length === 0 ? (
+    <p className={`body ${styles.empty}`}>Our first articles are on their way. Check back soon.</p>
+  ) : (
+    <ul className={styles.grid}>
+      {posts.map((p, i) => (
+        <Reveal as="li" key={p.slug} delay={(i % 3) * 0.08}>
+          <BlogCard post={p} href={`/blog/${p.slug}`} eager={i < 3} />
+        </Reveal>
+      ))}
+    </ul>
   );
 }

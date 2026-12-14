@@ -13,9 +13,11 @@ import {
   NOT_CONFIGURED,
   cloudinaryConfig,
   isCloudinaryUrl,
+  uploadFromUrl,
   uploadSignature,
   type UploadFolder,
 } from "@/lib/cloudinary";
+import { disconnect, instagramStatus, reelByCode, reelById, type IgMedia } from "@/lib/instagram";
 import { MAX_GALLERY, categories, seedProjects, type Category, type Project, type ProjectImage } from "@/lib/projects";
 import { MAX_REELS, reelCode, seedReels, type Reel } from "@/lib/reels";
 import { deleteImage, deleteText, listText, readJson, readText, updateJson, writeText } from "@/lib/storage";
@@ -249,31 +251,175 @@ export async function addReel(_prev: FormState, fd: FormData): Promise<FormState
   } catch (e) {
     return fail((e as Error).message, values);
   }
-  if (!thumb) return fail("Please choose a thumbnail image for this reel.", values);
 
   const current = await readJson<Reel[]>("reels.json", seedReels);
   if (current.length >= MAX_REELS)
     return fail(`The website already has ${MAX_REELS} reels. Delete one before adding another.`, values);
   if (current.some((r) => reelCode(r.url) === code)) return fail("This reel is already on the website.", values);
 
-  const poster = thumb.src;
+  // No thumbnail chosen: take the cover and video from Instagram, if it's connected.
+  let media: Partial<Reel> = { poster: thumb?.src };
+  let note = "";
+  if (!thumb) {
+    const ig = await instagramStatus();
+    if (!ig.connected) return fail("Please choose a thumbnail image for this reel (or connect Instagram above to fetch it automatically).", values);
+    try {
+      const m = await reelByCode(code);
+      if (!m)
+        return fail(
+          `This reel wasn't found on @${ig.username ?? "the connected account"} (only its newest 300 posts are searched), so its thumbnail can't be fetched. Please choose a thumbnail image.`,
+          values
+        );
+      const copied = await copyFromInstagram(m);
+      media = copied.media;
+      note = copied.note;
+    } catch (e) {
+      return fail((e as Error).message, values);
+    }
+  }
+
   try {
-    await updateJson<Reel[]>("reels.json", seedReels, (list) => {
-      if (list.length >= MAX_REELS) throw new Error(`The website already has ${MAX_REELS} reels. Delete one first.`);
-      const reel: Reel = {
-        id: `${code}-${Date.now().toString(36)}`,
-        url: `https://www.instagram.com/reel/${code}/`,
-        title: values.title || undefined,
-        poster,
-        createdAt: new Date().toISOString(),
-      };
-      return [reel, ...list];
-    });
+    await saveNewReel({ code, title: values.title, ...media });
   } catch (e) {
+    await deleteImage(media.video);
+    if (!thumb) await deleteImage(media.poster);
     return fail((e as Error).message, values);
   }
   updateTag(TAGS.reels);
-  return done("Reel added. It's now first in the carousel.");
+  return done(`Reel added. It's now first in the carousel.${note}`);
+}
+
+async function saveNewReel(r: { code: string; title?: string } & Partial<Reel>) {
+  await updateJson<Reel[]>("reels.json", seedReels, (list) => {
+    if (list.length >= MAX_REELS) throw new Error(`The website already has ${MAX_REELS} reels. Delete one first.`);
+    if (list.some((x) => reelCode(x.url) === r.code)) throw new Error("This reel is already on the website.");
+    const reel: Reel = {
+      id: `${r.code}-${Date.now().toString(36)}`,
+      url: `https://www.instagram.com/reel/${r.code}/`,
+      title: r.title || undefined,
+      poster: r.poster,
+      video: r.video,
+      igId: r.igId,
+      createdAt: new Date().toISOString(),
+    };
+    return [reel, ...list];
+  });
+}
+
+// ───────────────────────── Reels from the Instagram connection ─────────────────────────
+
+/**
+ * Copies a reel's cover image and video from Instagram to Cloudinary. The video is skipped when
+ * Instagram doesn't provide it (some reels with licensed music) or Cloudinary refuses it (e.g. too
+ * large for the plan); the reel then plays in Instagram's own player, as before.
+ */
+async function copyFromInstagram(m: IgMedia, need: { poster?: boolean; video?: boolean } = { poster: true, video: true }) {
+  if (need.poster && !m.thumbnail_url) throw new Error("Instagram didn't provide a cover image for this reel. Please choose a thumbnail image.");
+  const [poster, video] = await Promise.allSettled([
+    need.poster && m.thumbnail_url ? uploadFromUrl(m.thumbnail_url, "image", "reels") : Promise.resolve(undefined),
+    need.video && m.media_url ? uploadFromUrl(m.media_url, "video", "reels") : Promise.resolve(undefined),
+  ]);
+  if (poster.status === "rejected") {
+    if (video.status === "fulfilled") await deleteImage(video.value);
+    throw poster.reason;
+  }
+  let note = "";
+  if (need.video && !m.media_url)
+    note = " Instagram doesn't share this reel's video file (often because of licensed music), so it plays in Instagram's player.";
+  else if (video.status === "rejected") {
+    console.error("Reel video copy failed", video.reason);
+    note = ` The video couldn't be copied (${(video.reason as Error).message}), so it plays in Instagram's player.`;
+  }
+  return {
+    media: { poster: poster.value, video: video.status === "fulfilled" ? video.value : undefined, igId: m.id },
+    note,
+  };
+}
+
+/** First line of an Instagram caption, without hashtags, as a short title. */
+function titleFromCaption(caption?: string) {
+  const line = (caption ?? "").split("\n").map((l) => l.replace(/#[\p{L}\p{N}_]+/gu, "").trim()).find(Boolean) ?? "";
+  return line.length > 80 ? `${line.slice(0, 77).replace(/\s+\S*$/, "")}…` : line;
+}
+
+/** "Add to website" on a reel in the Instagram list. */
+export async function addReelFromInstagram(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (!(await isAdmin())) return fail("Your session has expired. Please log in again.");
+  try {
+    const m = await reelById(str(fd, "igId", 40));
+    const code = reelCode(m.permalink);
+    if (!code) return fail("Instagram returned an unexpected link for this reel.");
+    const current = await readJson<Reel[]>("reels.json", seedReels);
+    if (current.length >= MAX_REELS)
+      return fail(`The website already has ${MAX_REELS} reels. Delete one before adding another.`);
+    if (current.some((r) => reelCode(r.url) === code)) return fail("This reel is already on the website.");
+
+    const { media, note } = await copyFromInstagram(m);
+    try {
+      await saveNewReel({ code, title: titleFromCaption(m.caption), ...media });
+    } catch (e) {
+      await deleteImage(media.video);
+      await deleteImage(media.poster);
+      throw e;
+    }
+    updateTag(TAGS.reels);
+    return done(`Reel added. It's now first in the carousel.${note}`);
+  } catch (e) {
+    return fail((e as Error).message);
+  }
+}
+
+/** Fills in missing thumbnails and videos for reels already on the website, from Instagram. */
+export async function fillReelsFromInstagram(): Promise<FormState> {
+  if (!(await isAdmin())) return fail("Your session has expired. Please log in again.");
+  const reels = await readJson<Reel[]>("reels.json", seedReels);
+  const todo = reels.filter((r) => !r.poster || !r.video);
+  if (todo.length === 0) return done("Every reel already has a thumbnail and video.");
+
+  let filled = 0;
+  const skipped: string[] = [];
+  try {
+    for (const r of todo) {
+      const label = r.title ?? reelCode(r.url) ?? r.id;
+      const m = await reelByCode(reelCode(r.url) ?? "");
+      if (!m || (r.poster && !m.media_url)) {
+        skipped.push(label);
+        continue;
+      }
+      const { media } = await copyFromInstagram(m, { poster: !r.poster, video: !r.video });
+      if (!media.poster && !media.video) {
+        skipped.push(label);
+        continue;
+      }
+      let stale = true;
+      await updateJson<Reel[]>("reels.json", seedReels, (list) =>
+        list.map((x) => {
+          if (x.id !== r.id) return x;
+          stale = false;
+          return { ...x, poster: x.poster ?? media.poster, video: x.video ?? media.video, igId: m.id };
+        })
+      );
+      if (stale) {
+        // Deleted meanwhile: don't leave the copies behind.
+        await deleteImage(media.poster);
+        await deleteImage(media.video);
+      } else filled++;
+    }
+  } catch (e) {
+    if (filled) updateTag(TAGS.reels);
+    return fail(`${filled ? `Filled in ${filled} reel(s), then stopped: ` : ""}${(e as Error).message}`);
+  }
+  if (filled) updateTag(TAGS.reels);
+  const rest = skipped.length
+    ? ` Not possible for: ${skipped.join(", ")} (not on the connected account, or Instagram doesn't share the video).`
+    : "";
+  return done(`Filled in ${filled} reel(s).${rest}`);
+}
+
+export async function disconnectInstagram() {
+  await guard();
+  await disconnect();
+  redirect("/admin/reels?ig=disconnected");
 }
 
 /** Edit an existing reel: link, title and/or thumbnail. The reel keeps its place in the carousel. */
@@ -298,26 +444,46 @@ export async function updateReel(_prev: FormState, fd: FormData): Promise<FormSt
     return fail((e as Error).message, values);
   }
 
-  let oldPoster: string | undefined;
+  // A different reel link: the copied video (and Instagram id) belonged to the old reel.
+  const before = current.find((r) => r.id === id)!;
+  const linkChanged = reelCode(before.url) !== code;
+  let fetched: Partial<Reel> = {};
+  if (linkChanged && (await instagramStatus()).connected) {
+    try {
+      const m = await reelByCode(code);
+      if (m) fetched = (await copyFromInstagram(m, { poster: !newPoster, video: true })).media;
+    } catch (e) {
+      console.error("Reel refresh from Instagram failed", e);
+    }
+  }
+
+  const replaced: (string | undefined)[] = [];
   try {
     await updateJson<Reel[]>("reels.json", seedReels, (list) => {
       const i = list.findIndex((r) => r.id === id);
       if (i === -1) throw new Error("This reel no longer exists. It may have been deleted.");
       const r = list[i];
-      if (newPoster) oldPoster = r.poster;
+      const poster = newPoster ?? fetched.poster ?? r.poster;
+      const video = linkChanged ? fetched.video : r.video;
+      if (poster !== r.poster) replaced.push(r.poster);
+      if (video !== r.video) replaced.push(r.video);
       const next = [...list];
       next[i] = {
         ...r,
         url: `https://www.instagram.com/reel/${code}/`,
         title: values.title || undefined,
-        poster: newPoster ?? r.poster,
+        poster,
+        video,
+        igId: linkChanged ? fetched.igId : r.igId,
       };
       return next;
     });
   } catch (e) {
+    await deleteImage(fetched.poster);
+    await deleteImage(fetched.video);
     return fail((e as Error).message, values);
   }
-  await deleteImage(oldPoster);
+  for (const url of replaced) await deleteImage(url);
   updateTag(TAGS.reels);
   redirect("/admin/reels?saved=1");
 }
@@ -331,6 +497,7 @@ export async function deleteReel(fd: FormData) {
     return list.filter((r) => r.id !== id);
   });
   await deleteImage(removed?.poster);
+  await deleteImage(removed?.video);
   updateTag(TAGS.reels);
 }
 

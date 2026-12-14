@@ -4,7 +4,7 @@ import { addReel } from "../actions";
 import { FormMessage, ImageField, SubmitButton, useAdminForm } from "../ui";
 import styles from "../admin.module.css";
 
-export default function ReelForm() {
+export default function ReelForm({ igConnected = false }: { igConnected?: boolean }) {
   const { state, pending, onSubmit, formKey } = useAdminForm(addReel);
 
   return (
@@ -29,12 +29,16 @@ export default function ReelForm() {
         <ImageField
           name="thumbnail"
         folder="reels"
-          label="Thumbnail"
-          required
+          label={igConnected ? "Thumbnail (optional)" : "Thumbnail"}
+          required={!igConnected}
           tall
-          hint="Portrait image (9:16 works best), JPG, PNG or WebP, up to 8 MB."
+          hint={
+            igConnected
+              ? "Leave empty to take the thumbnail and video from Instagram automatically. Or choose a portrait image (9:16) to use instead."
+              : "Portrait image (9:16 works best), JPG, PNG or WebP, up to 8 MB."
+          }
         />
-        <SubmitButton busy={pending} pending="Adding…">
+        <SubmitButton busy={pending} pending={igConnected ? "Adding… fetching from Instagram" : "Adding…"}>
           Add reel
         </SubmitButton>
       </form>

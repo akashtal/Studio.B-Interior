@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Header from "@/components/Header";
 import Work from "@/components/sections/Work";
-import { getProjects } from "@/lib/content";
+import { getProjects, liveContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Projects — Architecture & Interiors in Guwahati",
@@ -10,15 +11,21 @@ export const metadata: Metadata = {
   alternates: { canonical: "/projects" },
 };
 
-export default async function ProjectsPage() {
-  const projects = await getProjects();
+async function ProjectList() {
+  await liveContent();
+  return <Work projects={await getProjects()} headingLevel={1} eagerImages={3} />;
+}
+
+export default function ProjectsPage() {
   return (
     <>
       <div id="top" />
       <Header cta />
       <main id="main">
         {/* The first row of cards is on screen as the page opens, so those photos load first */}
-        <Work projects={projects} headingLevel={1} eagerImages={3} />
+        <Suspense fallback={null}>
+          <ProjectList />
+        </Suspense>
       </main>
     </>
   );

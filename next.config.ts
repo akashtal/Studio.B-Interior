@@ -7,6 +7,13 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // The Firestore client (live site storage, src/lib/storage.ts) is loaded from node_modules as is.
+  serverExternalPackages: ["@google-cloud/firestore"],
+  // Ship the starting content with the server, so the live site can copy it into an empty
+  // Firestore on its first start (seedFirestore in src/lib/storage.ts).
+  outputFileTracingIncludes: {
+    "/**": ["./storage/projects.json", "./storage/reels.json", "./storage/blog/*.md"],
+  },
   experimental: {
     // Admin forms only send text: images go from the browser straight to Cloudinary.
     serverActions: { bodySizeLimit: "1mb" },

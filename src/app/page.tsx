@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Preloader from "@/components/Preloader";
 import Hero from "@/components/Hero";
 import Credentials from "@/components/Credentials";
@@ -9,7 +10,7 @@ import CostGuide from "@/components/sections/CostGuide";
 import Reels from "@/components/sections/Reels";
 import About from "@/components/sections/About";
 import Contact from "@/components/sections/Contact";
-import { getProjects } from "@/lib/content";
+import { getProjects, liveContent } from "@/lib/content";
 import type { Project } from "@/lib/projects";
 import { site } from "@/lib/site";
 
@@ -22,8 +23,12 @@ const HOME_PROJECTS = 6;
 const homeProjects = (all: Project[]) =>
   [...all.filter((p) => p.featured), ...all.filter((p) => !p.featured)].slice(0, HOME_PROJECTS);
 
-export default async function HomePage() {
-  const projects = await getProjects();
+async function HomeWork() {
+  await liveContent();
+  return <Work projects={homeProjects(await getProjects())} showViewAll />;
+}
+
+export default function HomePage() {
   return (
     <>
       <Preloader
@@ -40,9 +45,13 @@ export default async function HomePage() {
         <Credentials placement="home" />
         <Intro />
         <Services />
-        <Work projects={homeProjects(projects)} showViewAll />
+        <Suspense fallback={null}>
+          <HomeWork />
+        </Suspense>
         <CostGuide />
-        <Reels />
+        <Suspense fallback={null}>
+          <Reels />
+        </Suspense>
         <About />
         <Contact />
       </main>
