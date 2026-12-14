@@ -29,6 +29,8 @@ import { readJson, updateJson } from "./storage";
 
 const FILE = "instagram.json";
 const GRAPH = "https://graph.instagram.com";
+/** Used where Meta's current docs give a version (the rest of the API answers without one). */
+const GRAPH_VERSION = "v27.0";
 const DAY = 86_400_000;
 /** Renew the key when the last renewal is older than this (Instagram allows it once the key is a day old). */
 const RENEW_AFTER = 3 * DAY;
@@ -144,7 +146,7 @@ export async function completeConnect(code: string) {
   });
   const short = (await res.json().catch(() => ({}))) as {
     access_token?: string;
-    data?: { access_token?: string }[];
+    data?: { access_token?: string; permissions?: unknown }[];
     error_message?: string;
     error?: { message?: string };
   };
@@ -152,18 +154,45 @@ export async function completeConnect(code: string) {
   if (!res.ok || !shortToken)
     throw new Error(`Instagram refused the login: ${short.error_message ?? short.error?.message ?? res.status}`);
 
-  // 2. short-lived → long-lived key (60 days)
-  const long = await graph<{ access_token: string; expires_in: number }>("/access_token", {
-    grant_type: "ig_exchange_token",
-    client_secret: cfg.appSecret,
-    access_token: shortToken,
-  });
+  // Shown with any failure below, to tell what kind of key Instagram gave (never the key itself):
+  // business-login keys start with "IGAA"; a Facebook key ("EAA…") means the Meta app is set up
+  // for Facebook login instead of Instagram login.
+  const kind = `key type ${shortToken.slice(0, 4)}…, permissions: ${
+    (short as { permissions?: unknown; data?: { permissions?: unknown }[] }).permissions ??
+    short.data?.[0]?.permissions ??
+    "?"
+  }`;
+  const step = async <T,>(label: string, fn: () => Promise<T>) => {
+    try {
+      return await fn();
+    } catch (e) {
+      throw new Error(`${label} failed. ${(e as Error).message} [${kind}]`);
+    }
+  };
 
-  // 3. which account is this?
-  const me = await graph<{ user_id?: string; id?: string; username?: string }>("/me", {
-    fields: "user_id,username",
-    access_token: long.access_token,
-  });
+  // 2. short-lived → long-lived key (60 days). Meta documents this without a version number; some
+  //    apps get "Unsupported request" there, so the versioned address is tried as well.
+  const exchange = (path: string) =>
+    graph<{ access_token: string; expires_in: number }>(path, {
+      grant_type: "ig_exchange_token",
+      client_secret: cfg.appSecret,
+      access_token: shortToken,
+    });
+  const long = await step("Getting the 60-day key", () =>
+    exchange("/access_token").catch((e: GraphError) => {
+      if (e.code === 100) return exchange(`/${GRAPH_VERSION}/access_token`);
+      throw e;
+    })
+  );
+
+  // 3. which account is this? (answered either directly or wrapped in "data")
+  const meRaw = await step("Reading the account name", () =>
+    graph<{ user_id?: string; id?: string; username?: string; data?: { user_id?: string; id?: string; username?: string }[] }>(
+      `/${GRAPH_VERSION}/me`,
+      { fields: "user_id,username", access_token: long.access_token }
+    )
+  );
+  const me = meRaw.data?.[0] ?? meRaw;
 
   const now = Date.now();
   await save(() => ({
@@ -179,7 +208,7 @@ export async function completeConnect(code: string) {
 
 /** Keeps a connect problem to show in the admin panel (the page URL only carries a short code). */
 export async function recordProblem(message: string) {
-  await save((s) => ({ ...s, lastError: message.slice(0, 400), lastErrorAt: Date.now() }));
+  await save((s) => ({ ...s, lastError: message.slice(0, 700), lastErrorAt: Date.now() }));
 }
 
 /** Forgets the key. Reels already on the website stay. */
@@ -335,6 +364,13 @@ export async function connectedUsername() {
 
 // ───────────── HTTP ─────────────
 
+/** An Instagram API error, with Meta's error code (190 = key no longer valid, 100 = bad request). */
+class GraphError extends Error {
+  constructor(message: string, readonly code?: number) {
+    super(message);
+  }
+}
+
 async function graph<T>(path: string, params: Record<string, string>): Promise<T> {
   const url = new URL(GRAPH + path);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
@@ -342,14 +378,17 @@ async function graph<T>(path: string, params: Record<string, string>): Promise<T
   try {
     res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
   } catch {
-    throw new Error("Instagram didn't answer. Please try again in a minute.");
+    throw new GraphError("Instagram didn't answer. Please try again in a minute.");
   }
-  const body = (await res.json().catch(() => ({}))) as T & { error?: { message?: string; code?: number } };
+  const body = (await res.json().catch(() => ({}))) as T & {
+    error?: { message?: string; code?: number; error_subcode?: number; fbtrace_id?: string };
+  };
   if (!res.ok || body.error) {
     // Messages from Instagram never contain the key, so they are safe to show and log.
     const e = body.error;
-    if (e?.code === 190) throw new Error("Instagram no longer accepts the connection. Press “Reconnect Instagram”.");
-    throw new Error(e?.message ? `Instagram: ${e.message}` : `Instagram request failed (${res.status}).`);
+    if (e?.code === 190) throw new GraphError("Instagram no longer accepts the connection. Press “Reconnect Instagram”.", 190);
+    const ref = e ? ` (code ${e.code ?? "?"}${e.error_subcode ? `/${e.error_subcode}` : ""}${e.fbtrace_id ? `, trace ${e.fbtrace_id}` : ""})` : "";
+    throw new GraphError(e?.message ? `Instagram: ${e.message}${ref}` : `Instagram request failed (${res.status}).`, e?.code);
   }
   return body;
 }

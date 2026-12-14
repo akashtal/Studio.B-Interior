@@ -115,3 +115,30 @@ export const StepDesign = (p: P) => (
     <path d="M19 2.5v3M17.5 4h3" />
   </svg>
 );
+
+/* ---------- Cost calculator: project type ---------- */
+export const CalcBuilding = (p: P) => (
+  <svg {...base(p)} strokeWidth={1.6}>
+    <path className="duo" d="M30 12h14v40H30z" stroke="none" />
+    <path d="M30 52V12h14v40" />
+    <path d="M44 26h10v26" />
+    <path d="M16 52V30h14" />
+    <path d="M8 52h50" />
+    <path className="acc" d="M34 17h2v3h-2zM38 17h2v3h-2zM34 24h2v3h-2zM38 24h2v3h-2zM34 31h2v3h-2zM38 31h2v3h-2zM34 38h2v3h-2zM38 38h2v3h-2z" />
+    <path d="M20 35h3v3h-3zM25 35h2v3h-2zM20 42h3v3h-3zM25 42h2v3h-2z" />
+    <path d="M48 32h3M48 38h3M48 44h3" />
+    <path d="M35 52v-5h4v5" />
+  </svg>
+);
+
+export const CalcInterior = (p: P) => (
+  <svg {...base(p)} strokeWidth={1.6}>
+    <path className="duo" d="M12 35h28v8H12z" stroke="none" />
+    <path d="M12 35v-6a3 3 0 0 1 3-3h22a3 3 0 0 1 3 3v6" />
+    <path d="M8 36a3 3 0 0 1 6 0v8H38v-8a3 3 0 0 1 6 0v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z" />
+    <path d="M14 39h24" />
+    <path d="M12 48v3M40 48v3" />
+    <path className="acc" d="M48 13h8l2 7H46z" />
+    <path d="M52 20v31M47 51h10" />
+  </svg>
+);

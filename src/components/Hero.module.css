@@ -36,7 +36,7 @@
 }
 .pic {
   object-fit: cover;
-  object-position: 78% 75%;
+  object-position: 70% 80%;
   animation: hero-settle 12s cubic-bezier(0.2, 0.6, 0.2, 1) both;
 }
 @keyframes hero-settle {
@@ -233,7 +233,7 @@
   .copy { top: calc(var(--header-h) + clamp(40px, 8vh, 90px)); width: min(440px, 46%); }
   .title { font-size: clamp(36px, min(4.2vw, 6.2vh), 50px); }
   .deck { font-size: 15px; }
-  .pic { object-position: 100% 75%; }
+  .pic { object-position: 82% 80%; }
   .veil {
     background:
       radial-gradient(ellipse 46% 50% at 20% 46%, rgba(247, 234, 224, 0.6) 0%, rgba(247, 234, 224, 0) 100%),
@@ -259,13 +259,13 @@
     order: 2;
     position: relative;
     inset: auto;
-    aspect-ratio: 1 / 1.02;
+    aspect-ratio: 4 / 3;
     margin-top: -36px;
     -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 24%);
     mask-image: linear-gradient(180deg, transparent 0, #000 24%);
   }
   .inner { transform: none; }
-  .pic { object-position: 74% 100%; }
+  .pic { object-position: 92% 70%; }
   .veil { display: none; }
   .copy {
     order: 1;
@@ -290,13 +290,21 @@
     bottom: 22px;
     flex-wrap: wrap;
     row-gap: 10px;
-    font-size: 9.5px;
-    letter-spacing: 0.12em;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
     color: #fff;
     text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
   }
-  .sectors li { padding: 0 9px; }
+  .sectors li { padding: 0 7px; }
   .sectors li:first-child { padding-left: 0; }
   .sectors li + li { border-left-color: rgba(255, 255, 255, 0.7); }
   .scroll { display: none; }
+}
+
+/* Very small phones: the four sectors wrap, so use plain spacing instead of dividers */
+@media (max-width: 359.98px) {
+  .sectors { column-gap: 14px; }
+  .sectors li { padding: 0; }
+  .sectors li + li { border-left: 0; }
 }

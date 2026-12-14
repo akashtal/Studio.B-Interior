@@ -88,35 +88,91 @@
   .cta { padding: 9px 14px; font-size: 11px; }
 }
 
-@media (max-width: 809.98px) {
-  .mark { height: 30px; }
-  /* Wordmark scales with the screen so it always fits beside the monogram (≈15em wide) */
-  .wordmark { font-size: min(20px, 4.9vw); letter-spacing: 0.16em; }
-  .nav { display: block; }
-  /* All six links visible in one line: no sideways scrolling, nothing cut off */
-  .nav ul {
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .nav li { flex: none; }
-  .link {
-    font-size: 10px;
-    letter-spacing: 0.06em;
-    padding: 4px 0;
-  }
-  .cta { display: none; }
-}
+/* Menu button + drawer: hidden above phones */
+.burger,
+.drawer { display: none; }
 
-/* Narrow phones (e.g. 320–370px): one line no longer fits, so the links form a tidy 3 × 2 grid */
-@media (max-width: 370px) {
-  .nav ul {
-    display: grid;
-    grid-template-columns: repeat(3, auto);
+/* Phones: wordmark left, three-line menu button right; links live in the drawer */
+@media (max-width: 809.98px) {
+  .header {
+    height: 68px;
+    flex-direction: row;
+    align-items: center;
     justify-content: space-between;
-    row-gap: 6px;
+    gap: 12px;
+    padding: 0 var(--gutter);
+    border-bottom: 1px solid var(--line);
   }
-  .nav li:nth-child(3n + 2) { text-align: center; }
-  .nav li:nth-child(3n) { text-align: right; }
+  .mark { height: 30px; }
+  .wordmark { font-size: min(18px, 4.4vw); letter-spacing: 0.14em; }
+  .nav { display: none; }
+
+  .burger {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+    position: relative;
+    z-index: 32;
+  }
+  .burgerLines { position: relative; display: block; width: 24px; height: 16px; }
+  .burgerLines span {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1.6px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.35s var(--ease-out), opacity 0.2s ease, top 0.35s var(--ease-out);
+  }
+  .burgerLines span:nth-child(1) { top: 0; }
+  .burgerLines span:nth-child(2) { top: 7px; width: 70%; left: 30%; }
+  .burgerLines span:nth-child(3) { top: 14px; }
+  .burger[aria-expanded="true"] .burgerLines span:nth-child(1) { top: 7px; transform: rotate(45deg); }
+  .burger[aria-expanded="true"] .burgerLines span:nth-child(2) { opacity: 0; }
+  .burger[aria-expanded="true"] .burgerLines span:nth-child(3) { top: 7px; transform: rotate(-45deg); }
+
+  .drawer {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 31;
+    padding: 96px var(--gutter) 32px;
+    background: var(--bg);
+    overflow-y: auto;
+  }
+  .drawer[hidden] { display: none; }
+  .drawer[data-open] { animation: drawer-in 0.35s var(--ease-out) both; }
+  .drawerList { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .drawerList li { border-bottom: 1px solid var(--line); animation: drawer-item 0.45s var(--ease-out) both; animation-delay: calc(var(--i) * 45ms + 80ms); }
+  .drawerLink {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 16px 0;
+    font-family: var(--serif);
+    font-size: 30px;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+  .drawerLink[aria-current="page"] { color: var(--gold); }
+  .drawerNum { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; color: var(--gold); }
+  .drawerCta { margin-top: 28px; width: 100%; }
+
+  /* keep the header (logo + close button) above the open drawer */
+  .header:has(.drawer[data-open]) .brand { position: relative; z-index: 32; }
+  .header:has(.drawer[data-open]) { border-bottom-color: transparent; }
+}
+@keyframes drawer-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes drawer-item { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .drawer[data-open], .drawerList li { animation: none; }
 }
 
 /* ---------- Home hero variant (matches the hero reference) ---------- */
@@ -165,8 +221,7 @@
   .hero .ctaOutline { padding: 9px 14px; font-size: 10.5px; }
 }
 @media (max-width: 809.98px) {
-  .hero .wordmark { font-size: min(21px, 5.2vw); }
-  .hero .nav ul { gap: 8px; }
-  .hero .link { font-size: 10px; letter-spacing: 0.08em; }
-  .hero .ctaOutline { display: none; }
+  .hero { height: 68px; padding-top: 0; border-bottom-color: rgba(42, 35, 31, 0.14); }
+  .hero .wordmark { font-size: min(19px, 4.7vw); }
+  .hero .burger { color: #2a231f; }
 }

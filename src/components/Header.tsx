@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { nav, site } from "@/lib/site";
 import LogoMark from "./Logo";
+import MobileMenu from "./MobileMenu";
 import styles from "./Header.module.css";
 
 /**
  * Reference-style header: wordmark left, monospace caps links right.
- * On phones the links sit in one line directly under the wordmark (no menu button).
+ * On phones the links move into a three-line menu button (MobileMenu).
  * `cta` adds the design PDF's "Start your project" button (inner pages, tablet/desktop).
  * `variant="hero"` is the home hero's header: Garamond wordmark, sans caps links with the current
  * page underlined in gold, and an outlined "Contact us" button.
@@ -47,6 +48,7 @@ export default function Header({
           </Link>
         )}
       </nav>
+      <MobileMenu items={nav} current={current} />
     </header>
   );
 }

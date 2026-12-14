@@ -8,13 +8,12 @@ import styles from "./Hero.module.css";
 const sectors = ["Residential", "Commercial", "Hospitality", "Interiors"];
 
 /**
- * First screen, built to the hero reference: one full-bleed dusk photograph (house on the right,
- * misty trees and a sunset sky on the left) with the headline set over the haze.
+ * First screen, built to the hero reference: one full-bleed evening photograph (house on the right,
+ * soft sky and mist on the left) with the headline set over the haze.
  *
- * Photo: "Modern multi-story house with balconies and rooftop garden", a rendered view by
- * Hardik Panchal on Unsplash (unsplash.com/photos/gto28gGSTcY), Unsplash License: free for
- * commercial use, no credit required. Recomposed for this hero (wider frame, sunset sky, warm
- * grade) and stored locally in public/images. It is a mood image, not a Studio.B project.
+ * Photo: supplied by Studio.B (two-storey contemporary villa with a columned portico at dusk).
+ * Extended for this layout (open sky above, misty space on the left for the copy) and stored
+ * locally in public/images/hero-house-evening.jpg.
  */
 export default function Hero() {
   return (
@@ -24,8 +23,8 @@ export default function Hero() {
       <div className={styles.media}>
         <div className={styles.inner}>
           <Image
-            src="/images/hero-house-dusk.jpg"
-            alt="Contemporary two-storey house at dusk with timber cladding, lit glass walls and a roof garden"
+            src="/images/hero-house-evening.jpg"
+            alt="Contemporary two-storey villa at dusk with white columns, timber screens, a lit portico and a stone water feature"
             fill
             loading="eager"
             fetchPriority="high"
