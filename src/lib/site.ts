@@ -11,7 +11,7 @@ export const site = {
   // Set NEXT_PUBLIC_SITE_URL to the live domain before deploying (used for canonical URLs, sitemap and Open Graph).
   url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
   email: "Studio.barchitectsoffice@gmail.com",
-  phones: ["9387492310", "9892867047"],
+  phones: [ "9892867047","9387492310"],
   address: {
     street: "Hno-3, Pankaj Nagar, Bye Lane 1, Adarsha Path, Bhetapara",
     city: "Guwahati",

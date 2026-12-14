@@ -24,6 +24,11 @@ const nextConfig: NextConfig = {
     // Built-in images come from public/; uploads from this site's Cloudinary account only.
     remotePatterns: cloudName ? [new URL(`https://res.cloudinary.com/${cloudName}/image/upload/**`)] : [],
   },
+  async rewrites() {
+    // Pages point browsers at /icon.png, but some browsers, bookmark tools and search engines
+    // still ask for /favicon.ico directly. Serve the same icon there instead of a 404.
+    return [{ source: "/favicon.ico", destination: "/icon.png" }];
+  },
   async headers() {
     return [
       {

@@ -39,7 +39,6 @@ How it behaves:
 
 | Name | Secret? | Value |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | no | The backend's address shown on the App Hosting page (e.g. `https://studio-b--yourproject.asia-southeast1.hosted.app`), or your own domain later. No `/` at the end. Make it available to the **build** and the **runtime**. |
 | `ADMIN_USERNAME` | secret | |
 | `ADMIN_PASSWORD_HASH` | secret | from `npm run admin:password` |
 | `ADMIN_SESSION_SECRET` | secret | from `npm run admin:secret` |
@@ -62,7 +61,9 @@ How it behaves:
    - In *Firestore Database*, the `store` collection should now hold your content.
 8. **Instagram (optional):** in the Meta app, change the OAuth redirect URI to `<NEXT_PUBLIC_SITE_URL>/admin/instagram/callback`, then press *Connect Instagram* in the admin panel.
 
-**Own domain:** *App Hosting → studio-b → Settings → Domains → Add custom domain*. Follow the DNS steps, then change `NEXT_PUBLIC_SITE_URL` and the Instagram redirect URI to the new address and redeploy.
+**Own domain:** *App Hosting → studio-b → Settings → Domains → Add custom domain*. Follow the DNS steps, then change `NEXT_PUBLIC_SITE_URL` in `apphosting.yaml` and the Instagram redirect URI to the new address, and push.
+
+`NEXT_PUBLIC_SITE_URL` (the live address) is set in `apphosting.yaml`, not in the console.
 
 ## Settings in `apphosting.yaml`
 
