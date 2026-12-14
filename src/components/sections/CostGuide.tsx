@@ -3,7 +3,9 @@ import Reveal from "@/components/Reveal";
 import { getFeeConfig } from "@/lib/fees";
 import styles from "./CostGuide.module.css";
 
-/** Cost calculator. Prices come from .env (see src/lib/fees.ts). */
+const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+
+/** Interior design fee calculator with supporting notes. Prices come from .env (see src/lib/fees.ts). */
 export default function CostGuide() {
   const config = getFeeConfig();
 
@@ -19,7 +21,8 @@ export default function CostGuide() {
           </h2>
           <span className={`rule ${styles.rule}`} aria-hidden="true" />
           <p className={`body ${styles.intro}`}>
-            Pick what you’re planning, enter the area, choose a package and location, and get an instant estimate.
+            Our design fee is based on the size and type of space. Pick what you’re planning, enter the area and get an
+            instant estimate.
           </p>
         </Reveal>
 
@@ -27,7 +30,7 @@ export default function CostGuide() {
           <FeeCalculator config={config} />
         </Reveal>
 
-
+    
       </div>
     </section>
   );
