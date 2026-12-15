@@ -10,7 +10,7 @@ import styles from "./FeeCalculator.module.css";
 
 const kinds: { key: ProjectKind; label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
   { key: "architecture", label: "Architectural building", Icon: CalcBuilding },
-  { key: "interior", label: "Interior", Icon: CalcInterior },
+  { key: "interior", label: "Interiors", Icon: CalcInterior },
 ];
 
 const packages: { key: PackageKey; label: string }[] = [
@@ -60,6 +60,8 @@ export default function FeeCalculator({ config }: { config: FeeConfig }) {
   const [pkg, setPkg] = useState<PackageKey>("premium");
   const [location, setLocation] = useState<LocationKey>("guwahati");
 
+  // The result is named for what is being estimated.
+  const resultLabel = kind === "interior" ? "Estimated interior execution cost" : "Estimated construction cost";
   const result = useMemo(() => estimate(config, kind, area, pkg, location), [config, kind, area, pkg, location]);
   const total = useCountUp(result);
 
@@ -77,7 +79,7 @@ export default function FeeCalculator({ config }: { config: FeeConfig }) {
       `• Area: ${plain.format(area)} sq ft`,
       `• Package: ${packages.find((p) => p.key === pkg)!.label}`,
       `• Location: ${locations.find((l) => l.key === location)!.label}`,
-      `• Estimated construction fee: ${inr.format(result)}`,
+      `• ${resultLabel}: ${inr.format(result)}`,
     ];
   }
 
@@ -91,7 +93,10 @@ export default function FeeCalculator({ config }: { config: FeeConfig }) {
 
   return (
     <div className={styles.wrap}>
-      <form className={styles.form} onSubmit={(e) => e.preventDefault()} aria-label="Cost calculator">
+      <form className={styles.form} onSubmit={(e) => e.preventDefault()} aria-labelledby={`${id}-title`}>
+        <h3 id={`${id}-title`} className={styles.calcTitle}>
+          Estimated Project Cost Calculator
+        </h3>
         {/* 1. Project type */}
         <fieldset className={styles.step}>
           <legend className={styles.legend}>
@@ -210,7 +215,7 @@ export default function FeeCalculator({ config }: { config: FeeConfig }) {
       {/* Result */}
       <aside className={styles.result}>
         <div className={styles.resultTop} aria-live="polite">
-          <p className={styles.resultLabel}>(Estimated construction fee)</p>
+          <p className={styles.resultLabel}>({resultLabel})</p>
           <p className={styles.total}>{inr.format(total)}</p>
         </div>
         <button type="button" className={`btn ${styles.cta}`} onClick={requestQuote} disabled={result === 0}>

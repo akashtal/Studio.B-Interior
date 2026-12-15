@@ -26,7 +26,7 @@ export default function Intro() {
             to the final space.
           </h2>
           <span className={`rule ${styles.rule}`} aria-hidden="true" />
-          <p className={styles.pillars}>Architecture · Interiors · Build · Advisory</p>
+          <p className={styles.pillars}>Architecture · Interiors · Landscape · Vastu</p>
           <p className={`body ${styles.lead}`}>
             One trusted team to help you plan, design and build better spaces across Northeast India.
           </p>

@@ -11,6 +11,12 @@ export default function MobileMenu({ items, current }: { items: Item[]; current?
   const [open, setOpen] = useState(false);
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
+  // The page you are on, so the menu can mark it (the header only passes `current` on the home page).
+  // Read from the address bar when the menu opens: usePathname() would stop these pages being
+  // prerendered (Cache Components), and the menu is only visible once opened anyway.
+  const [pathname, setPathname] = useState("");
+  const active = (href: string) =>
+    current ? current === href : href === "/" ? pathname === "/" : !href.includes("#") && pathname.startsWith(href);
 
   useEffect(() => {
     if (!open) return;
@@ -42,7 +48,10 @@ export default function MobileMenu({ items, current }: { items: Item[]; current?
         aria-expanded={open}
         aria-controls={id}
         aria-label={open ? "Close menu" : "Open menu"}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setPathname(window.location.pathname);
+          setOpen((v) => !v);
+        }}
       >
         <span className={styles.burgerLines} aria-hidden="true">
           <span />
@@ -59,17 +68,20 @@ export default function MobileMenu({ items, current }: { items: Item[]; current?
                 <Link
                   href={item.href}
                   className={styles.drawerLink}
-                  aria-current={current === item.href ? "page" : undefined}
+                  aria-current={active(item.href) ? "page" : undefined}
                   onClick={() => setOpen(false)}
                 >
                   <span className={styles.drawerNum}>{String(i + 1).padStart(2, "0")}</span>
-                  {item.label}
+                  <span className={styles.drawerLabel}>{item.label}</span>
                 </Link>
               </li>
             ))}
           </ul>
-          <Link href="/contact" className={`btn btn-solid ${styles.drawerCta}`} onClick={() => setOpen(false)}>
+          <Link href="/contact" className={`btn ${styles.drawerCta}`} onClick={() => setOpen(false)}>
             Contact us
+            <svg viewBox="0 0 16 10" width="16" height="10" aria-hidden="true" className={styles.drawerArrow}>
+              <path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.1" />
+            </svg>
           </Link>
         </nav>
       </div>

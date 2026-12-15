@@ -29,6 +29,7 @@ export default function HomePage() {
     <>
       <Preloader
         wordmark={site.shortName}
+        wordmark2="ARCHITECTS"
         images={[
           { src: "/images/interior-bedroom-guwahati.jpg", alt: "" },
           { src: "/images/landscape-villa-guwahati.jpg", alt: "" },

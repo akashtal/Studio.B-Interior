@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ContactForm from "@/components/ContactForm";
 import Reveal from "@/components/Reveal";
-import { SketchHouse, SketchPavilion } from "@/components/Sketch";
+import { SketchPavilion } from "@/components/Sketch";
 import MapCard from "@/components/MapCard";
 import { IconArrowRight, IconMail, IconPhone, IconPin, IconWhatsApp } from "@/components/icons";
 import SocialLinks from "@/components/SocialLinks";
@@ -15,15 +15,17 @@ const WA_TEXT = "Hello Studio.B Architects, I'd like to discuss a project.";
 /** "9892867047" → "+91 98928 67047" */
 const formatPhone = (p: string) => `+91 ${p.slice(0, 5)} ${p.slice(5)}`;
 
-/** The email, allowed to wrap at the "@" on narrow phones. */
-function Email() {
-  const [user, domain] = site.email.split("@");
-  return (
-    <a href={`mailto:${site.email}`} className={styles.value}>
-      {user}
-      <wbr />@{domain}
-    </a>
-  );
+/** The email addresses, each allowed to wrap at the "@" on narrow phones. */
+function Emails({ className }: { className: string }) {
+  return site.emails.map((email) => {
+    const [user, domain] = email.split("@");
+    return (
+      <a key={email} href={`mailto:${email}`} className={className}>
+        {user}
+        <wbr />@{domain}
+      </a>
+    );
+  });
 }
 
 function Phones() {
@@ -41,9 +43,9 @@ function Phones() {
 function Address() {
   return (
     <address className={styles.address}>
-      {site.address.street},
+      {site.addressLines[0]}
       <br />
-      {site.address.city}, {site.address.region} {site.address.postalCode}
+      {site.addressLines[1]}
     </address>
   );
 }
@@ -81,7 +83,9 @@ function ContactHome() {
               </span>
               <span className={styles.rowText}>
                 <span className="label label-sm muted">Write to us</span>
-                <Email />
+                <span className={styles.phones}>
+                  <Emails className={styles.value} />
+                </span>
               </span>
             </li>
             <li>
@@ -184,7 +188,6 @@ function ContactPage() {
               Northeast India.
             </p>
           </div>
-          <SketchHouse className={styles.heroSketch} />
         </Reveal>
 
         <div className={styles.details}>
@@ -208,10 +211,7 @@ function ContactPage() {
               </span>
               <span className={styles.itemBody}>
                 <span className={styles.itemLabel}>Write to us</span>
-                <a href={`mailto:${site.email}`} className={`${styles.itemValue} ${styles.itemEmail}`}>
-                  {site.email.split("@")[0]}
-                  <wbr />@{site.email.split("@")[1]}
-                </a>
+                <Emails className={`${styles.itemValue} ${styles.itemEmail}`} />
               </span>
             </li>
             <li className={`${styles.item} ${styles.itemWa}`}>
@@ -230,10 +230,8 @@ function ContactPage() {
                 <IconPin width={28} height={28} aria-hidden="true" /> Visit our studio
               </h2>
               <address className={styles.visitAddress}>
-                <span>{site.address.street},</span>
-                <span>
-                  {site.address.city}, {site.address.region} {site.address.postalCode}
-                </span>
+                <span>{site.addressLines[0]}</span>
+                <span>{site.addressLines[1]}</span>
               </address>
             </div>
             <MapCard className={styles.visitMap} />

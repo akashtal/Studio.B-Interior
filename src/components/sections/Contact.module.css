@@ -115,7 +115,7 @@
 .hero {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 32px;
   padding-top: 48px;
@@ -139,7 +139,6 @@
   line-height: 1.55;
   color: var(--ink-2);
 }
-.heroSketch { max-width: 500px; justify-self: end; }
 
 /* Call / write / WhatsApp, and the studio */
 .details {
@@ -326,8 +325,7 @@
   .hero { display: block; padding-top: 28px; }
   .heroCopy { max-width: 100%; }
   .heroTitle { margin-top: 22px; font-size: clamp(32px, 9.6vw, 44px); letter-spacing: 0.08em; }
-  .heroIntro { font-size: 16px; max-width: 78%; }
-  .heroSketch { position: absolute; z-index: 0; right: calc(var(--gutter) * -0.8); top: 6px; width: 52%; opacity: 0.7; }
+  .heroIntro { font-size: 16px; }
   .details { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 28px; }
   .item { grid-template-columns: 56px 1px minmax(0, 1fr); column-gap: 20px; padding: 18px 0; }
   .itemWa { grid-template-columns: 56px minmax(0, 1fr); }

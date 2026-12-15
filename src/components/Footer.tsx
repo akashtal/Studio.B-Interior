@@ -47,13 +47,15 @@ export default function Footer() {
                 <a href={telHref(p)}>{formatPhone(p)}</a>
               </li>
             ))}
-            <li>
-              <IconMail width={16} height={16} aria-hidden="true" />
-              <a href={`mailto:${site.email}`} className={styles.email}>
-                {site.email.split("@")[0]}
-                <wbr />@{site.email.split("@")[1]}
-              </a>
-            </li>
+            {site.emails.map((email) => (
+              <li key={email}>
+                <IconMail width={16} height={16} aria-hidden="true" />
+                <a href={`mailto:${email}`} className={styles.email}>
+                  {email.split("@")[0]}
+                  <wbr />@{email.split("@")[1]}
+                </a>
+              </li>
+            ))}
             <li className={styles.wa}>
               <IconWhatsApp width={16} height={16} aria-hidden="true" />
               <a
@@ -73,9 +75,9 @@ export default function Footer() {
         <div className={styles.col}>
           <h2 className={`label label-sm ${styles.colLabel}`}>(Studio)</h2>
           <address className={`body-sm ${styles.address}`}>
-            {site.address.street},
+            {site.addressLines[0]}
             <br />
-            {site.address.city}, {site.address.region} {site.address.postalCode}
+            {site.addressLines[1]}
           </address>
           <MapCard compact className={styles.map} />
         </div>

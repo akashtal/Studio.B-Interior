@@ -55,16 +55,28 @@ function AboutSummary() {
   );
 }
 
-/** /about: the full profile of the founder and principal architect. */
+/** /about: the studio first, then the full profile of the founder and principal architect. */
 function AboutProfile() {
   return (
     <section id="about" aria-labelledby="about-title">
-      <div className={`container ${styles.wrap}`}>
-        <Reveal className={styles.copy}>
+      <div className={`container ${styles.studio}`}>
+        <Reveal className={styles.studioInner}>
           <p className={`label ${styles.eyebrow}`}>About us</p>
           <h1 id="about-title" className={styles.title}>
-            About Bidisha Bhattacharya
+            About Studio.B Architects
           </h1>
+          <span className={`rule ${styles.studioRule}`} aria-hidden="true" />
+          <p className={styles.lead}>
+            Studio.B Architects is a Guwahati-based architecture and design practice working across Northeast
+            India. The firm focuses on creating thoughtful, functional and context-responsive spaces through
+            architecture, interior design, renovation and project planning.
+          </p>
+        </Reveal>
+      </div>
+
+      <div className={`container ${styles.wrap} ${styles.afterStudio}`}>
+        <Reveal className={styles.copy}>
+          <h2 className={styles.title}>About Bidisha Bhattacharya</h2>
           <p className={styles.lead}>
             Bidisha Bhattacharya is the Founder and Principal Architect of Studio.B Architects, a
             Guwahati-based architecture and design practice.

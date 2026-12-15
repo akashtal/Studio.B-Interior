@@ -41,13 +41,14 @@ export default function Hero() {
         <span className={styles.kicker} aria-hidden="true" />
         <h1 id="hero-title" className={styles.title}>
           <span className="sr-only">{site.name}, architects and interior designers in Guwahati: </span>
-          <span className={styles.line}>Architecture shaped</span>{" "}
-          <span className={styles.line}>by place.</span>{" "}
-          <em className={styles.accent}>Designed for the way you live.</em>
+          <span className={styles.line}>Architecture rooted</span>{" "}
+          <span className={styles.line}>in place.</span>{" "}
+          <em className={styles.accent}>Designed to endure.</em>
         </h1>
+        <p className={styles.brandline}>{site.wordmark}</p>
         <p className={styles.deck}>
-          Thoughtful architecture, refined interiors and considered renovations across Guwahati and
-          Northeast India.
+          Architecture, interior design and renovation for residential, commercial, hospitality and
+          institutional spaces across Northeast India.
         </p>
         <Link href="/projects" className={`btn ${styles.primary}`}>
           Explore our work

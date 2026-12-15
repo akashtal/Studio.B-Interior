@@ -5,6 +5,7 @@ export const projectTypes = [
   { value: "renovate-home", label: "Renovate a home" },
   { value: "commercial", label: "Build commercial" },
   { value: "hospitality", label: "Create hospitality" },
+  { value: "institutional", label: "Institutional building" },
   { value: "interiors", label: "Interior design" },
   { value: "landscape", label: "Landscape design" },
   { value: "permission", label: "Permission & approvals" },

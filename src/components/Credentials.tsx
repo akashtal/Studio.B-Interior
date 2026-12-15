@@ -3,7 +3,7 @@ import Reveal from "@/components/Reveal";
 import { site } from "@/lib/site";
 import styles from "./Credentials.module.css";
 
-/** Credentials strip: projects, years, COA registration, free first visit. Home (under the hero) and /about. */
+/** Credentials strip: projects, years, COA registration, complimentary first visit. Home (under the hero) and /about. */
 export default function Credentials({ placement }: { placement: "home" | "about" }) {
   return (
     <div className={`container ${styles[placement]}`}>
@@ -30,10 +30,10 @@ export default function Credentials({ placement }: { placement: "home" | "about"
               </Fragment>
             ))}
           </dt>
-          <dd className={styles.caption}>registered architects</dd>
+          <dd className={styles.caption}>COA registered architect</dd>
         </div>
-        <div className={styles.item}>
-          <dt className={styles.value}>Free</dt>
+        <div className={`${styles.item} ${styles.word}`}>
+          <dt className={styles.value}>Complimentary</dt>
           <dd className={`${styles.caption} ${styles.note}`}>first site visit in Guwahati</dd>
         </div>
       </Reveal>

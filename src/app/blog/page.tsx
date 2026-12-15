@@ -7,7 +7,7 @@ import { getPosts, liveContent } from "@/lib/content";
 import styles from "./blog.module.css";
 
 export const metadata: Metadata = {
-  title: "Blog — Architecture & Interior Ideas",
+  title: "Journal — Architecture & Interior Ideas",
   description:
     "Ideas, guides and project stories on architecture, interiors and building in Guwahati and Northeast India from Studio.B Architects.",
   alternates: { canonical: "/blog" },

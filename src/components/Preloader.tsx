@@ -22,9 +22,12 @@ const DONE_AT_MS = 4900; // overlay removed
 export default function Preloader({
   images,
   wordmark,
+  wordmark2 = wordmark,
 }: {
   images: [PreloaderImage, PreloaderImage, PreloaderImage];
   wordmark: string;
+  /** Second word, bottom right (defaults to the first). */
+  wordmark2?: string;
 }) {
   const [show, setShow] = useState(() => !played);
   const ref = useRef<HTMLDivElement>(null);
@@ -100,7 +103,7 @@ export default function Preloader({
       className={styles.overlay}
       data-preloader=""
       aria-hidden="true"
-      style={{ ["--len" as string]: wordmark.length }}
+      style={{ ["--len" as string]: Math.max(wordmark.length, wordmark2.length) }}
     >
       <div className={`${styles.track} ${styles.h} ${styles.h1}`}>
         <div className={styles.fill} />
@@ -116,7 +119,7 @@ export default function Preloader({
       </div>
 
       <div className={`${styles.word} ${styles.word1}`}>{wordmark}</div>
-      <div className={`${styles.word} ${styles.word2}`}>{wordmark}</div>
+      <div className={`${styles.word} ${styles.word2}`}>{wordmark2}</div>
 
       {images.map((img, i) => (
         <div key={`a${i}`} className={`${styles.img} ${styles.phaseA} ${styles[`p${i}`]}`}>

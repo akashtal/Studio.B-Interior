@@ -169,6 +169,15 @@ export const IconFloors = (p: P) => (
   </svg>
 );
 
+export const IconWindow = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="9" y="6" width="30" height="36" />
+    <path d="M24 6v36M9 24h30" />
+    <path d="M6 42h36" />
+    <path d="M20 21v6M28 21v6" />
+  </svg>
+);
+
 export const IconRuler = (p: P) => (
   <svg {...base(p)}>
     <path d="M6 32 32 6l10 10-26 26z" />
