@@ -157,6 +157,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         {children}
+        {/* Hidden on /contact, which has its own slim footer (see Footer.module.css) */}
         <Footer />
         <script
           type="application/ld+json"

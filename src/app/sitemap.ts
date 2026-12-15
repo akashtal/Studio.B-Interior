@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getPosts, getProjects, liveContent } from "@/lib/content";
+import { categories, categoryHref } from "@/lib/projects";
 import { site } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -18,6 +19,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority,
     })),
+    // Only categories that have projects, so search engines don't index an empty page
+    ...categories
+      .filter((c) => projects.some((p) => p.category === c))
+      .map((c) => ({ url: `${site.url}${categoryHref(c)}`, changeFrequency: "monthly" as const, priority: 0.8 })),
     ...projects.map((p) => ({
       url: `${site.url}/projects/${p.slug}`,
       changeFrequency: "yearly" as const,

@@ -1,0 +1,109 @@
+.section {
+  padding: 120px 0;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 48px;
+}
+.title { margin-top: 14px; }
+.em { font-style: italic; color: var(--gold); }
+.rule { width: 120px; margin-top: 18px; }
+.intro { margin-top: 18px; max-width: 520px; }
+.all { flex: none; }
+
+/* Carousel */
+.carousel { position: relative; }
+.track {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0 28px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 2 * 24px) / 3);
+  column-gap: 24px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.track::-webkit-scrollbar { display: none; }
+.slide { scroll-snap-align: start; min-width: 0; }
+
+/* Closing card: links to the full journal */
+.endCard {
+  height: 100%;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 32px 28px;
+  border-radius: 22px;
+  border: 1px solid rgba(70, 35, 26, 0.35);
+  background: var(--panel);
+  color: var(--ink);
+  transition: background-color 0.5s var(--ease-out), color 0.5s var(--ease-out);
+}
+.endTitle {
+  font-family: var(--serif);
+  font-size: clamp(28px, 2.4vw, 36px);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.endTitle em { font-style: italic; color: var(--gold); }
+.endCta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.endIcon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  display: grid;
+  place-items: center;
+  transition: transform 0.5s var(--ease-out);
+}
+.endCard:hover { background: var(--ink); color: var(--cream); }
+.endCard:hover .endIcon { transform: translateX(6px); }
+.endCard:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+
+.controls { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.arrow {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.4s var(--ease-out), color 0.4s var(--ease-out), opacity 0.4s var(--ease-out);
+}
+.arrow:hover:not(:disabled) { background: var(--ink); color: var(--cream); }
+.arrow:disabled { opacity: 0.25; cursor: default; }
+
+@media (max-width: 1199.98px) {
+  .track { grid-auto-columns: calc((100% - 24px) / 2); }
+}
+@media (max-width: 809.98px) {
+  .section { padding: 88px 0; }
+  .head { flex-direction: column; align-items: flex-start; gap: 24px; margin-bottom: 32px; }
+  /* Show a sliver of the next card, so it's clear the row scrolls */
+  .track { grid-auto-columns: 84%; column-gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track { scroll-behavior: auto; }
+}

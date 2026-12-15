@@ -13,7 +13,7 @@ export const services = [
 ];
 
 // The four stages every project moves through (replaces the duplicate house sketch).
-const steps = [
+export const steps = [
   { title: "Consult", text: "A site visit to understand your brief, budget and timeline." },
   { title: "Design", text: "Plans, 3D views, materials and detailed drawings." },
   { title: "Approve", text: "Permissions and estimates settled before work begins." },

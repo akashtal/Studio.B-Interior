@@ -9,23 +9,19 @@ import Work from "@/components/sections/Work";
 import CostGuide from "@/components/sections/CostGuide";
 import Reels from "@/components/sections/Reels";
 import About from "@/components/sections/About";
+import Journal from "@/components/sections/Journal";
 import Contact from "@/components/sections/Contact";
 import { getProjects, liveContent } from "@/lib/content";
-import type { Project } from "@/lib/projects";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-/** Home page shows 6 projects: the featured ones first, topped up with the rest if fewer are featured. */
-const HOME_PROJECTS = 6;
-const homeProjects = (all: Project[]) =>
-  [...all.filter((p) => p.featured), ...all.filter((p) => !p.featured)].slice(0, HOME_PROJECTS);
-
+/** Home page "Explore Our Work": one card per category (the cover is a featured project's photo). */
 async function HomeWork() {
   await liveContent();
-  return <Work projects={homeProjects(await getProjects())} showViewAll />;
+  return <Work projects={await getProjects()} byCategory />;
 }
 
 export default function HomePage() {
@@ -53,6 +49,9 @@ export default function HomePage() {
           <Reels />
         </Suspense>
         <About />
+        <Suspense fallback={null}>
+          <Journal />
+        </Suspense>
         <Contact />
       </main>
     </>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Contact from "@/components/sections/Contact";
+import { ContactFooter } from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "Contact — Start Your Project",
@@ -17,6 +18,7 @@ export default function ContactPage() {
       <main id="main">
         <Contact headingLevel={1} />
       </main>
+      <ContactFooter />
     </>
   );
 }

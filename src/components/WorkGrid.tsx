@@ -8,12 +8,22 @@ import styles from "./WorkGrid.module.css";
 import Reveal from "@/components/Reveal";
 
 /** "Explore Our Work" cards with category filter tabs (design PDF pages 3–4). */
-export default function WorkGrid({ projects, eagerImages = 0 }: { projects: Project[]; eagerImages?: number }) {
+export default function WorkGrid({
+  projects,
+  eagerImages = 0,
+  filters = true,
+}: {
+  projects: Project[];
+  eagerImages?: number;
+  /** The category tabs; off on a category's own page. */
+  filters?: boolean;
+}) {
   const [active, setActive] = useState<Category | "All">("All");
   const shown = active === "All" ? projects : projects.filter((p) => p.category === active);
 
   return (
     <>
+      {filters && (
       <Reveal className={styles.filters} role="group" aria-label="Filter projects by category">
         {(["All", ...categories] as const).map((c) => (
           <button
@@ -27,6 +37,7 @@ export default function WorkGrid({ projects, eagerImages = 0 }: { projects: Proj
           </button>
         ))}
       </Reveal>
+      )}
 
       <ul className={styles.grid}>
         {shown.map((p, i) => (
@@ -43,23 +54,21 @@ export default function WorkGrid({ projects, eagerImages = 0 }: { projects: Proj
                   unoptimized={p.image.startsWith("/media/")}
                 />
               </div>
-              <div className={styles.meta}>
-                <p className={styles.metaRow}>
-                  <span className={`label ${styles.cat}`}>{p.category}</span>
-                  <span className={styles.loc}>{p.location}</span>
-                </p>
-                <h3 className={styles.title} title={p.title}>
-                  {/* Stretched link: the whole card opens the project's page */}
-                  <Link href={`/projects/${p.slug}`} className={styles.link}>
-                    {p.title}
-                  </Link>
-                </h3>
-              </div>
+              {/* No project name on the card: just the category, centre-bottom.
+                  The link covers the whole card; its accessible name still says which project it is. */}
+              <span className={styles.badge} aria-hidden="true">
+                {p.category}
+              </span>
+              <Link href={`/projects/${p.slug}`} className={styles.link} aria-label={`${p.title} (${p.category}, ${p.location})`} />
             </article>
           </Reveal>
         ))}
       </ul>
-      {shown.length === 0 && <p className={`body ${styles.empty}`}>More {active.toLowerCase()} projects coming soon.</p>}
+      {shown.length === 0 && (
+        <p className={`body ${styles.empty}`}>
+          {filters ? `More ${active.toLowerCase()} projects coming soon.` : "Projects in this category are coming soon."}
+        </p>
+      )}
     </>
   );
 }

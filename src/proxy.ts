@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { parsePost } from "@/lib/blog";
-import { seedProjects, type Project } from "@/lib/projects";
+import { categoryFromSlug, seedProjects, type Project } from "@/lib/projects";
 import { readJson, readText } from "@/lib/storage";
 
-// Proper "404 Not Found" answers for project and blog addresses that don't exist.
+// Proper "404 Not Found" answers for project, project-category and blog addresses that don't exist.
 //
 // Those pages send their pre-built frame first and fill in the content afterwards, so by the time
 // the page itself finds out a post is missing, the browser has already been told "200 OK" (it
@@ -25,6 +25,13 @@ async function exists(kind: string, slug: string) {
 
 export async function proxy(request: NextRequest) {
   if (request.method !== "GET" && request.method !== "HEAD") return NextResponse.next();
+  // Category pages: the six categories are fixed, so no database check is needed.
+  const cat = request.nextUrl.pathname.match(/^\/projects\/category\/([^/]+)$/);
+  if (cat) {
+    return categoryFromSlug(decodeURIComponent(cat[1]))
+      ? NextResponse.next()
+      : NextResponse.rewrite(new URL("/_not-found-page", request.url));
+  }
   const [, kind, slug] = request.nextUrl.pathname.split("/");
   const id = `${kind}/${slug}`;
   // Pages seen recently are let through without asking the database again. A missing page is
@@ -46,5 +53,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/projects/:slug", "/blog/:slug"],
+  matcher: ["/projects/:slug", "/projects/category/:category", "/blog/:slug"],
 };

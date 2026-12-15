@@ -1,0 +1,26 @@
+.sketch { display: block; width: 100%; height: auto; overflow: visible; }
+
+.line {
+  stroke: var(--sepia);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.fine { stroke-width: 0.7; stroke-opacity: 0.75; }
+
+.foliage ellipse { fill: var(--sepia-soft); stroke: var(--sepia); stroke-width: 0.35; stroke-opacity: 0.6; }
+
+/* Draw-in, slow and calm: lines first, then the leaves */
+:global(.js) .line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+:global(.js) [data-in] .line {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 3.6s var(--ease-in-out) calc(var(--d, 0s) + var(--pd, 0s) * 1.6);
+}
+:global(.js) .foliage { opacity: 0; }
+:global(.js) [data-in] .foliage { opacity: 1; transition: opacity 2.4s var(--ease-out) calc(var(--fd, 0s) * 1.6); }
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.js) .line { stroke-dashoffset: 0; transition: none; }
+  :global(.js) .foliage { opacity: 1; transition: none; }
+}

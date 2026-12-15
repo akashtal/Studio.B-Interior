@@ -1,0 +1,91 @@
+.card {
+  container-type: inline-size;
+  position: relative;
+  display: block;
+  aspect-ratio: 5 / 3;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  isolation: isolate;
+  transition: border-color 0.4s var(--ease-out), box-shadow 0.5s var(--ease-out);
+}
+.compact { aspect-ratio: 16 / 9; border-radius: 10px; }
+.card:hover { border-color: rgba(70, 35, 26, 0.4); box-shadow: 0 18px 40px -28px rgba(70, 35, 26, 0.55); }
+.card:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+
+.map { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform 1.2s var(--ease-out); }
+.card:hover .map { transform: scale(1.04); }
+.land { fill: #efe6d4; }
+.blocks rect { fill: #e6dbc5; }
+.river { stroke: #bfd0cb; stroke-width: 16; fill: none; stroke-linecap: round; }
+.roads path { stroke: #fbf7ef; stroke-width: 9; fill: none; stroke-linecap: round; }
+.lanes path { stroke: #fbf7ef; stroke-width: 4; fill: none; stroke-linecap: round; }
+
+.pin {
+  position: absolute;
+  left: 42%;
+  top: 30%;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--ink);
+  transform: translate(-11px, -6px);
+}
+.pin svg path { fill: var(--ink); }
+.pin svg circle { fill: var(--gold); }
+.pinLabel {
+  margin-top: 4px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(251, 247, 239, 0.9);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.compact .pinLabel { font-size: 11px; }
+
+.cta {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: rgba(251, 247, 239, 0.96);
+  border: 1px solid var(--line);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink);
+  box-shadow: 0 4px 14px -6px rgba(70, 35, 26, 0.35);
+  transition: background-color 0.4s var(--ease-out), color 0.4s var(--ease-out);
+}
+.corner {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: rgba(251, 247, 239, 0.96);
+  color: var(--ink);
+}
+.compact .cta { font-size: 12px; padding: 7px 11px; right: 10px; bottom: 10px; }
+.card:hover .cta { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .map { transition: none; }
+  .card:hover .map { transform: none; }
+}
+
+/* Narrow cards (the contact page on phones): a smaller pin label and chip */
+@container (max-width: 220px) {
+  .pinLabel { font-size: 10px; white-space: normal; max-width: 70px; }
+  .cta { font-size: 10px; padding: 6px 9px; right: 8px; bottom: 8px; }
+  .corner { width: 22px; height: 22px; top: 6px; right: 6px; }
+}

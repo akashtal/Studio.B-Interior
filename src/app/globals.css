@@ -9,6 +9,8 @@
   --ink-muted: rgba(70, 35, 26, 0.4);
   --line: rgba(70, 35, 26, 0.16);
   --gold: #e8961e;        /* Studio.B logo colour */
+  --sepia: #a3805f;       /* pencil-sketch lines on the contact page */
+  --sepia-soft: #c9a784;  /* sketch foliage */
   --accent: var(--gold);  /* underlines, dividers, highlighted text */
   --cream: #f5efe2;
 

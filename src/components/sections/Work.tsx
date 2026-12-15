@@ -1,5 +1,6 @@
 import Link from "next/link";
 import WorkGrid from "../WorkGrid";
+import CategoryGrid from "../CategoryGrid";
 import { IconArrowRight } from "../icons";
 import type { Project } from "@/lib/projects";
 import styles from "./Work.module.css";
@@ -11,12 +12,18 @@ export default function Work({
   headingLevel = 2,
   showViewAll = false,
   eagerImages = 0,
+  byCategory = false,
+  showFilters = true,
 }: {
   projects: Project[];
   headingLevel?: 1 | 2;
   showViewAll?: boolean;
   /** How many cards to load straight away: set it where the grid is visible as the page opens. */
   eagerImages?: number;
+  /** Home page: one card per category instead of every project. */
+  byCategory?: boolean;
+  /** The category tabs above the project cards. */
+  showFilters?: boolean;
 }) {
   const Heading = headingLevel === 1 ? "h1" : "h2";
   return (
@@ -32,7 +39,7 @@ export default function Work({
           </p>
         </Reveal>
 
-        <WorkGrid projects={projects} eagerImages={eagerImages} />
+        {byCategory ? <CategoryGrid /> : <WorkGrid projects={projects} eagerImages={eagerImages} filters={showFilters} />}
 
         {showViewAll && (
           <Reveal className={styles.more}>

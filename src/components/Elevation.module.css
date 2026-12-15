@@ -1,0 +1,34 @@
+.draw { display: block; width: 100%; height: auto; overflow: visible; }
+
+.draw path {
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.ink { stroke: var(--ink); stroke-opacity: 0.78; }
+.faint { stroke: var(--ink); stroke-opacity: 0.38; }
+.gold { stroke: var(--gold); stroke-opacity: 0.9; }
+
+.label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  fill: var(--ink);
+  fill-opacity: 0.7;
+}
+
+/* Draw-in: with JS, lines start undrawn and draw when the surrounding <Reveal> sets data-in. */
+:global(.js) .draw path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+:global(.js) [data-in] .draw path,
+:global(.js) [data-in].draw path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 3.6s var(--ease-in-out) calc(var(--d, 0s) + var(--pd, 0s) * 1.6);
+}
+:global(.js) .draw .label { opacity: 0; transition: opacity 1.6s var(--ease-out) 2.6s; }
+:global(.js) [data-in] .draw .label { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.js) .draw path { stroke-dashoffset: 0; transition: none; }
+  :global(.js) .draw .label { opacity: 1; transition: none; }
+}

@@ -1,0 +1,73 @@
+/* Seven cards: four on the first row, three centred under them (two per row on phones). */
+.grid {
+  --cols: 4;
+  --gap: 22px;
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap);
+}
+.item { min-width: 0; width: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); }
+
+.card {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 2; /* the photos' own shape: shown whole, nothing cut */
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--panel-2);
+  box-shadow: 0 1px 0 rgba(70, 35, 26, 0.06), 0 18px 36px -28px rgba(70, 35, 26, 0.55);
+  isolation: isolate;
+  transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out);
+}
+/* Soft shade at the bottom so the label always reads, whatever the photo */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 55% 0 0;
+  background: linear-gradient(to top, rgba(40, 20, 14, 0.38), transparent);
+  pointer-events: none;
+}
+.pic { object-fit: cover; transition: transform 1s var(--ease-out); }
+.card:hover { transform: translateY(-4px); box-shadow: 0 1px 0 rgba(70, 35, 26, 0.06), 0 26px 44px -26px rgba(70, 35, 26, 0.6); }
+.card:hover .pic { transform: scale(1.05); }
+.card:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+/* Category name: a cream pill at the centre-bottom of the card */
+.label {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: rgba(251, 246, 238, 0.95);
+  box-shadow: 0 6px 18px -8px rgba(40, 20, 14, 0.5);
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: background-color 0.4s var(--ease-out), color 0.4s var(--ease-out);
+}
+.card:hover .label { background: var(--ink); color: var(--cream); }
+
+@media (max-width: 1199.98px) {
+  .grid { --gap: 16px; }
+  .label { padding: 8px 18px; font-size: 14px; bottom: 12px; }
+}
+@media (max-width: 809.98px) {
+  .grid { --cols: 2; --gap: 12px; margin-top: 28px; }
+  .card { border-radius: 14px; }
+  .label { bottom: 10px; padding: 7px 14px; font-size: 13px; }
+  .card:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .pic { transition: none; }
+  .card:hover, .card:hover .pic { transform: none; }
+}

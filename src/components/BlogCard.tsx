@@ -9,8 +9,20 @@ type CardPost = Pick<PostMeta, "title" | "date" | "excerpt" | "cover" | "categor
  * the title in bold caps, a large subtitle (or the summary) and a byline (or the date).
  * Used on the Blog page and as the live preview in the admin post editor, so both always match.
  */
-export default function BlogCard({ post, href, eager }: { post: CardPost; href?: string; eager?: boolean }) {
+export default function BlogCard({
+  post,
+  href,
+  eager,
+  headingLevel = 2,
+}: {
+  post: CardPost;
+  href?: string;
+  eager?: boolean;
+  /** 3 when the cards sit under a section heading (home page journal). */
+  headingLevel?: 2 | 3;
+}) {
   const lead = post.subtitle || post.excerpt;
+  const Title = headingLevel === 3 ? "h3" : "h2";
   const inner = (
     <>
       <div className={styles.media}>
@@ -29,7 +41,7 @@ export default function BlogCard({ post, href, eager }: { post: CardPost; href?:
         <p className={styles.eyebrow}>
           Journal by Studio.B{post.category ? ` · ${post.category}` : ""}
         </p>
-        <h2 className={styles.title}>{post.title || "Post title"}</h2>
+        <Title className={styles.title}>{post.title || "Post title"}</Title>
         {lead && <p className={styles.lead}>{lead}</p>}
         <p className={styles.byline}>
           {post.byline || <time dateTime={post.date}>{formatDate(post.date)}</time>}

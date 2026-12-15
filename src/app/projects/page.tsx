@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 async function ProjectList() {
   await liveContent();
-  return <Work projects={await getProjects()} headingLevel={1} eagerImages={3} />;
+  return <Work projects={await getProjects()} headingLevel={1} eagerImages={3} showFilters={false} />;
 }
 
 export default function ProjectsPage() {
