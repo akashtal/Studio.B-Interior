@@ -25,3 +25,14 @@
   .head { text-align: left; }
   .sub { margin-left: 0; }
 }
+
+/* "← Browse by category" above the All Projects heading */
+.back {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: inherit;
+  text-decoration: none;
+}
+.back:hover {
+  text-decoration: underline;
+}

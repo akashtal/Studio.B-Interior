@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { parsePost } from "@/lib/blog";
-import { categoryFromSlug, seedProjects, type Project } from "@/lib/projects";
+import { allProjectsHref, categoryFromSlug, projectInCategoryHref, projectsIn, seedProjects, type Project } from "@/lib/projects";
 import { readJson, readText } from "@/lib/storage";
 
 // Proper "404 Not Found" answers for project, project-category and blog addresses that don't exist.
@@ -25,14 +25,30 @@ async function exists(kind: string, slug: string) {
 
 export async function proxy(request: NextRequest) {
   if (request.method !== "GET" && request.method !== "HEAD") return NextResponse.next();
-  // Category pages: the six categories are fixed, so no database check is needed.
-  const cat = request.nextUrl.pathname.match(/^\/projects\/category\/([^/]+)$/);
+  // Category addresses: /projects/category/<category> opens the category's first project
+  // (/projects/category/<category>/<slug>); with no projects yet, its own "coming soon" page.
+  const cat = request.nextUrl.pathname.match(/^\/projects\/category\/([^/]+)(?:\/([^/]+))?$/);
   if (cat) {
-    return categoryFromSlug(decodeURIComponent(cat[1]))
-      ? NextResponse.next()
-      : NextResponse.rewrite(new URL("/_not-found-page", request.url));
+    const category = categoryFromSlug(decodeURIComponent(cat[1]));
+    const notFound = () => NextResponse.rewrite(new URL("/_not-found-page", request.url));
+    if (!category) return notFound();
+    let projects: Project[];
+    try {
+      projects = projectsIn(await readJson<Project[]>("projects.json", seedProjects), category);
+    } catch (e) {
+      console.error("Page check failed", e);
+      return NextResponse.next();
+    }
+    if (!cat[2]) {
+      return projects[0]
+        ? NextResponse.redirect(new URL(projectInCategoryHref(category, projects[0].slug), request.url), 307)
+        : NextResponse.next();
+    }
+    return projects.some((p) => p.slug === decodeURIComponent(cat[2]!)) ? NextResponse.next() : notFound();
   }
   const [, kind, slug] = request.nextUrl.pathname.split("/");
+  // /projects/all (the list of every project) is a page of its own, not a project
+  if (request.nextUrl.pathname === allProjectsHref) return NextResponse.next();
   const id = `${kind}/${slug}`;
   // Pages seen recently are let through without asking the database again. A missing page is
   // always re-checked, so a post published a second ago is never turned away.
@@ -53,5 +69,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/projects/:slug", "/projects/category/:category", "/blog/:slug"],
+  matcher: ["/projects/:slug", "/projects/category/:category", "/projects/category/:category/:slug", "/blog/:slug"],
 };

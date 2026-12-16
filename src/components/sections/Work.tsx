@@ -2,7 +2,7 @@ import Link from "next/link";
 import WorkGrid from "../WorkGrid";
 import CategoryGrid from "../CategoryGrid";
 import { IconArrowRight } from "../icons";
-import type { Project } from "@/lib/projects";
+import { allProjectsHref, type Project } from "@/lib/projects";
 import styles from "./Work.module.css";
 import Reveal from "@/components/Reveal";
 
@@ -39,11 +39,11 @@ export default function Work({
           </p>
         </Reveal>
 
-        {byCategory ? <CategoryGrid /> : <WorkGrid projects={projects} eagerImages={eagerImages} filters={showFilters} />}
+        {byCategory ? <CategoryGrid projects={projects} /> : <WorkGrid projects={projects} eagerImages={eagerImages} filters={showFilters} />}
 
         {showViewAll && (
           <Reveal className={styles.more}>
-            <Link href="/projects" className="btn btn-solid">
+            <Link href={allProjectsHref} className="btn btn-solid">
               View all projects <IconArrowRight width={18} height={10} />
             </Link>
           </Reveal>

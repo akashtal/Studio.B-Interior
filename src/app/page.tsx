@@ -30,10 +30,15 @@ export default function HomePage() {
       <Preloader
         wordmark={site.shortName}
         wordmark2="ARCHITECTS"
+        // The six loading-screen photos from the studio's Drive ("loading page 6 image"), cropped
+        // square to fit the tiles: 1–3 show first, 4–6 after the swap at 2.2s.
         images={[
-          { src: "/images/interior-bedroom-guwahati.jpg", alt: "" },
-          { src: "/images/landscape-villa-guwahati.jpg", alt: "" },
-          { src: "/images/residential-apartment-guwahati.jpg", alt: "" },
+          { src: "/images/loading/1.jpg", alt: "" },
+          { src: "/images/loading/2.jpg", alt: "" },
+          { src: "/images/loading/3.jpg", alt: "" },
+          { src: "/images/loading/4.jpg", alt: "" },
+          { src: "/images/loading/5.jpg", alt: "" },
+          { src: "/images/loading/6.jpg", alt: "" },
         ]}
       />
       <div id="top" />

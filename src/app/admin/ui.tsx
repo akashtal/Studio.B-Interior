@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
-import type { ProjectImage } from "@/lib/projects";
+import type { Category, ProjectImage } from "@/lib/projects";
 import { getUploadSignature, type FormState } from "./actions";
 import styles from "./admin.module.css";
 
@@ -226,6 +226,7 @@ export function GalleryField({
   current = [],
   max,
   folder,
+  categories,
 }: {
   name: string;
   label: string;
@@ -233,6 +234,8 @@ export function GalleryField({
   current?: ProjectImage[];
   max: number;
   folder: UploadFolder;
+  /** Projects: a category menu under each photo ("Same as project" leaves it untagged). */
+  categories?: readonly Category[];
 }) {
   const [tiles, setTiles] = useState<Tile[]>(() => current.map((g) => ({ ...g, key: g.src })));
   const [errors, setErrors] = useState<string[]>([]);
@@ -263,6 +266,21 @@ export function GalleryField({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={t.local ?? t.src} alt="" className={styles.galleryImg} />
               {t.progress !== undefined && <span className={styles.progress}>{t.progress}%</span>}
+              {categories && (
+                <select
+                  className={styles.photoCat}
+                  value={t.category ?? ""}
+                  onChange={(e) => patch(t.key, { category: (e.currentTarget.value || undefined) as Category | undefined })}
+                  aria-label={`Category of photo ${i + 1}`}
+                >
+                  <option value="">Same as project</option>
+                  {categories.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              )}
               <div className={styles.galleryActions}>
                 <button type="button" className={styles.iconBtn} onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move photo ${i + 1} earlier`}>
                   ←
@@ -321,7 +339,7 @@ export function GalleryField({
       <input
         type="hidden"
         name={name}
-        value={JSON.stringify(done.map(({ src, width, height, alt }) => ({ src, width, height, alt })))}
+        value={JSON.stringify(done.map(({ src, width, height, alt, category }) => ({ src, width, height, alt, category })))}
       />
       {errors.length > 0 ? (
         <div className={`${styles.msg} ${styles.msgError}`}>

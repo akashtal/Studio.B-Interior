@@ -16,7 +16,9 @@ const DONE_AT_MS = 4900; // overlay removed
 
 /**
  * Replica of the reference intro: a dark overlay with a square line grid, two wordmarks and
- * three stacked images that fade/scale in, reshuffle at 2.2s, then the overlay fades at 4.1s.
+ * three stacked images that fade/scale in, swap for a second set of three at 2.2s, then the
+ * overlay fades at 4.1s. Give six images (first set, then second set); with only three, the
+ * second set is the same three reshuffled.
  * All motion is CSS so it starts at first paint (server-rendered), not after hydration.
  */
 export default function Preloader({
@@ -24,7 +26,9 @@ export default function Preloader({
   wordmark,
   wordmark2 = wordmark,
 }: {
-  images: [PreloaderImage, PreloaderImage, PreloaderImage];
+  images:
+    | [PreloaderImage, PreloaderImage, PreloaderImage]
+    | [PreloaderImage, PreloaderImage, PreloaderImage, PreloaderImage, PreloaderImage, PreloaderImage];
   wordmark: string;
   /** Second word, bottom right (defaults to the first). */
   wordmark2?: string;
@@ -94,8 +98,10 @@ export default function Preloader({
 
   if (!show) return null;
 
-  // Phase 1 (after the 2.2s reshuffle) shows the same images in the order [3rd, 1st, 2nd].
-  const phase2 = [images[2], images[0], images[1]];
+  // First set (images 1–3) from the start; at 2.2s the second set: images 4–6, or with only three
+  // images the same ones in the order [3rd, 1st, 2nd].
+  const phase1 = images.slice(0, 3);
+  const phase2 = images.length >= 6 ? images.slice(3, 6) : [images[2], images[0], images[1]];
 
   return (
     <div
@@ -121,7 +127,7 @@ export default function Preloader({
       <div className={`${styles.word} ${styles.word1}`}>{wordmark}</div>
       <div className={`${styles.word} ${styles.word2}`}>{wordmark2}</div>
 
-      {images.map((img, i) => (
+      {phase1.map((img, i) => (
         <div key={`a${i}`} className={`${styles.img} ${styles.phaseA} ${styles[`p${i}`]}`}>
           <Image
             src={img.src}

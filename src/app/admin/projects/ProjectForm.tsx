@@ -89,7 +89,8 @@ export default function ProjectForm({ project }: { project?: Project }) {
           folder="projects"
           max={MAX_GALLERY}
           current={project?.gallery}
-          hint="Shown on the project's page below the cover. Choose several at once; use ← → to change the order."
+          categories={categories}
+          hint="Shown on the project's page below the cover. Choose several at once; use ← → to change the order. Give a photo another category (e.g. Interiors in a Residential project) and it also appears when visitors open that category on the home page. The cover always counts as the project's own category."
         />
 
         <div className={styles.field}>

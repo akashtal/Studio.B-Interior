@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { categories, type Category, type Project } from "@/lib/projects";
+import { categories, projectCategories, type Category, type Project } from "@/lib/projects";
 import styles from "./WorkGrid.module.css";
 import Reveal from "@/components/Reveal";
 
@@ -19,7 +19,7 @@ export default function WorkGrid({
   filters?: boolean;
 }) {
   const [active, setActive] = useState<Category | "All">("All");
-  const shown = active === "All" ? projects : projects.filter((p) => p.category === active);
+  const shown = active === "All" ? projects : projects.filter((p) => projectCategories(p).includes(active));
 
   return (
     <>

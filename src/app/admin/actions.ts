@@ -18,7 +18,7 @@ import {
   type UploadFolder,
 } from "@/lib/cloudinary";
 import { disconnect, instagramStatus, reelByCode, reelById, type IgMedia } from "@/lib/instagram";
-import { MAX_GALLERY, categories, seedProjects, type Category, type Project, type ProjectImage } from "@/lib/projects";
+import { MAX_GALLERY, categories, reservedProjectSlugs, seedProjects, type Category, type Project, type ProjectImage } from "@/lib/projects";
 import { MAX_REELS, reelCode, seedReels, type Reel } from "@/lib/reels";
 import { deleteImage, deleteText, listText, readJson, readText, updateJson, writeText } from "@/lib/storage";
 
@@ -544,7 +544,8 @@ function galleryFrom(fd: FormData, existing: ProjectImage[] = []): ProjectImage[
     if (!known.has(src) && !isCloudinaryUrl(src)) throw new Error("One of the photos wasn't recognised. Please remove it and add it again.");
     if (out.some((g) => g.src === src)) continue;
     const alt = typeof item.alt === "string" ? item.alt.trim().slice(0, 200) : "";
-    out.push({ src, width: dim(item.width, 1200), height: dim(item.height, 900), alt: alt || undefined });
+    const category = categories.includes(item.category) ? (item.category as Category) : undefined;
+    out.push({ src, width: dim(item.width, 1200), height: dim(item.height, 900), alt: alt || undefined, category });
   }
   return out;
 }
@@ -579,7 +580,7 @@ export async function addProject(_prev: FormState, fd: FormData): Promise<FormSt
   await updateJson<Project[]>("projects.json", seedProjects, (list) => {
     const base = slugify(values.title);
     slug = base;
-    for (let i = 2; list.some((p) => p.slug === slug); i++) slug = `${base}-${i}`;
+    for (let i = 2; reservedProjectSlugs.includes(slug) || list.some((p) => p.slug === slug); i++) slug = `${base}-${i}`;
     const project: Project = {
       slug,
       title: values.title,

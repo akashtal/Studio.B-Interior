@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { seedProjects, type Project } from "@/lib/projects";
+import { projectCategories, seedProjects, type Project } from "@/lib/projects";
 import { readJson } from "@/lib/storage";
 import AdminShell from "../AdminShell";
 import { deleteProject, toggleFeatured } from "../actions";
@@ -50,7 +50,7 @@ export default async function AdminProjects({ searchParams }: PageProps<"/admin/
                       {p.featured && <span className={styles.tag}>Home page</span>}
                     </p>
                     <p className={styles.rowMeta}>
-                      {p.category} · {p.location} · {1 + (p.gallery?.length ?? 0)} photo
+                      {projectCategories(p).join(" + ")} · {p.location} · {1 + (p.gallery?.length ?? 0)} photo
                       {p.gallery?.length ? "s" : ""}
                     </p>
                   </div>

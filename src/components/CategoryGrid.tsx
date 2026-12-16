@@ -1,19 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
-import { categories, categoryHref, categoryImage, type Category } from "@/lib/projects";
+import { allProjectsHref, categories, categoryHref, categoryImage, projectInCategoryHref, projectsIn, type Category, type Project } from "@/lib/projects";
 import styles from "./CategoryGrid.module.css";
 
-const cards: { key: Category | "All"; href: string }[] = [
-  ...categories.map((c) => ({ key: c, href: categoryHref(c) })),
-  // Last: every project together, on /projects (no category filter)
-  { key: "All", href: "/projects" },
-];
-
-/** Home page "Explore Our Work": one photo card per category, each opening that category's page,
-    then "All", which opens every project on /projects. Each photo is 3:2, the card's own shape,
-    so it is shown whole. */
-export default function CategoryGrid() {
+/** Home page "Explore Our Work": one photo card per category, each opening the first project in
+    that category (its photos in that category; "Next" moves on through the category's projects),
+    then "All", which opens the list of every project (/projects/all). A category with no projects yet opens its
+    own page, which says so. Each photo is 3:2, the card's own shape, so it is shown whole. */
+export default function CategoryGrid({ projects }: { projects: Project[] }) {
+  const cards: { key: Category | "All"; href: string }[] = [
+    ...categories.map((c) => {
+      const first = projectsIn(projects, c)[0];
+      return { key: c, href: first ? projectInCategoryHref(c, first.slug) : categoryHref(c) };
+    }),
+    // Last: every project together, on the all-projects list page
+    { key: "All", href: allProjectsHref },
+  ];
   return (
     <ul className={styles.grid}>
       {cards.map(({ key, href }, i) => (

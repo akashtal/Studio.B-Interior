@@ -1,18 +1,21 @@
 export type Category =
-  | "Interiors"
   | "Residential"
-  | "Commercial"
+  | "Healthcare"
   | "Hospitality"
-  | "Renovation"
-  | "Landscape";
+  | "Commercial"
+  | "Interiors"
+  | "Landscape"
+  | "Renovation";
 
+/** In the order the site shows them (home page cards, filters). */
 export const categories: Category[] = [
-  "Interiors",
   "Residential",
-  "Commercial",
+  "Healthcare",
   "Hospitality",
-  "Renovation",
+  "Commercial",
+  "Interiors",
   "Landscape",
+  "Renovation",
 ];
 
 /** The address part for a category's page: /projects/category/<slug>. */
@@ -24,18 +27,24 @@ export const categoryHref = (c: Category) => `/projects/category/${categorySlug(
  * Home page category cards: one checked photo per category, each saved at exactly 3:2 (the card's
  * shape) so the card shows the whole photo. Sources:
  *  - interiors, residential: the studio's own projects (Ruhul Amin Laskar; Rajen Rajbonshi)
- *  - commercial, hospitality, renovation: rawpixel public-domain (CC0) photos 5907594, 6041294, 6019459
+ *  - commercial, hospitality: rawpixel public-domain (CC0) photos 5907594, 6041294
+ *  - renovation: a crop of the Home Renovation project's wall-framing photo (CC0, below)
  *  - landscape: WordPress Photo Directory, CC0, by Mohammed Kateregga (photo 9076a25dca)
+ *  - healthcare: the studio's own project (Sultan Hospital, Morigaon)
  *  - all: the site's main house photo (hero.jpeg)
  * To change one, replace the file in public/images/categories/ with another 3:2 photo.
+ * The "Home Renovation" project's two photos are CC0 too (no credit needed): wall framing
+ * by Kurtkaiser on Wikimedia Commons ("Framing of walls. home renovation", cropped and lightly retouched so no brand or print marks show),
+ * paint roller by Anup Neupane on the WordPress Photo Directory (photo 8756a21a02).
  */
 export const categoryImage: Record<Category | "All", { src: string; alt: string }> = {
   Interiors: { src: "/images/categories/interiors.jpg", alt: "Warm-lit kitchen with a breakfast counter, marble backsplash and folding glass doors" },
   Residential: { src: "/images/categories/residential.jpg", alt: "Contemporary three-storey house at dusk with lit balconies and a car porch" },
   Commercial: { src: "/images/categories/commercial.jpg", alt: "Modern office building with a glass and aluminium facade" },
   Hospitality: { src: "/images/categories/hospitality.jpg", alt: "Hotel guest room with twin beds, padded headboards and a large window" },
-  Renovation: { src: "/images/categories/renovation.jpg", alt: "Paint rollers, brushes and masking tape laid out for redecorating" },
+  Renovation: { src: "/images/categories/renovation.jpg", alt: "Room under renovation with new timber stud walls and wiring" },
   Landscape: { src: "/images/categories/landscape.jpg", alt: "Curved planted bed with a stepping-stone path across a lawn" },
+  Healthcare: { src: "/images/categories/healthcare.jpg", alt: "Multi-storey hospital building with a blue glass facade" },
   All: { src: "/images/categories/all.jpg", alt: "Contemporary two-storey house at dusk with pergola planters and a water feature" },
 };
 
@@ -45,11 +54,15 @@ export type ProjectImage = {
   width: number;
   height: number;
   alt?: string;
+  /** Which category this photo shows. Left out: the project's own category. */
+  category?: Category;
 };
 
 export type Project = {
   slug: string;
   title: string;
+  /** The project's main category. The cover photo always belongs to it; gallery photos can be
+      tagged with other categories (a house with interiors: Residential + Interiors). */
   category: Category;
   location: string;
   /** Cover photo: the card image and the first photo on the project's page. */
@@ -73,6 +86,32 @@ export type Project = {
 };
 
 export const MAX_GALLERY = 24;
+
+/** Every photo of a project, cover first, each with its category filled in. */
+export function projectPhotos(p: Project): (ProjectImage & { category: Category })[] {
+  return [
+    { src: p.image, width: p.width, height: p.height, alt: p.alt, category: p.category },
+    ...(p.gallery ?? []).map((g) => ({ ...g, category: g.category ?? p.category })),
+  ];
+}
+
+/** The categories a project has photos in: its main category first. */
+export function projectCategories(p: Project): Category[] {
+  const found = new Set(projectPhotos(p).map((ph) => ph.category));
+  return categories.filter((c) => found.has(c)).sort((a, b) => Number(b === p.category) - Number(a === p.category));
+}
+
+/** The projects with photos in a category, in the site's project order. */
+export const projectsIn = (projects: Project[], c: Category) => projects.filter((p) => projectCategories(p).includes(c));
+
+/** A project's page, shown for one of its categories: only that category's photos, and
+    previous / next stay within the category. */
+/** The page listing every project (the "All" card and "View all projects" link go here). */
+export const allProjectsHref = "/projects/all";
+/** Addresses under /projects/ that are pages of their own, so no project may take them as its slug. */
+export const reservedProjectSlugs = ["all", "category"];
+
+export const projectInCategoryHref = (c: Category, slug: string) => `${categoryHref(c)}/${slug}`;
 
 /** The project's description split into paragraphs. */
 export function paragraphs(text: string | undefined) {

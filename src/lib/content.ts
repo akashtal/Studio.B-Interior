@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { parsePost, type Post, type PostMeta } from "./blog";
-import { seedProjects, type Project } from "./projects";
+import { projectsIn, seedProjects, type Category, type Project } from "./projects";
 import { seedReels, type Reel } from "./reels";
 import { listText, readJson, readText } from "./storage";
 
@@ -31,9 +31,11 @@ export async function getProjects(): Promise<Project[]> {
   return readJson("projects.json", seedProjects);
 }
 
-/** One project by its slug, plus its neighbours in the list (for previous / next links). */
-export async function getProject(slug: string) {
-  const projects = await getProjects();
+/** One project by its slug, plus its neighbours in the list (for previous / next links).
+    With a category, only projects that have photos in it count, so previous / next stay inside it. */
+export async function getProject(slug: string, category?: Category) {
+  const all = await getProjects();
+  const projects = category ? projectsIn(all, category) : all;
   const i = projects.findIndex((p) => p.slug === slug);
   if (i === -1) return null;
   return {

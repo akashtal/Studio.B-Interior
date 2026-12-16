@@ -145,6 +145,9 @@
 .viewerNext { right: 16px; top: 50%; translate: 0 -50%; }
 
 /* Call to action and previous / next */
+.also { margin-top: 40px; color: var(--ink-2); }
+.also a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.also a:hover { color: var(--gold); }
 .cta {
   margin-top: 88px;
   padding-top: 32px;

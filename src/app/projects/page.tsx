@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 async function ProjectList() {
   await liveContent();
-  return <Work projects={await getProjects()} headingLevel={1} eagerImages={3} showFilters={false} />;
+  return <Work projects={await getProjects()} headingLevel={1} byCategory showViewAll />;
 }
 
 export default function ProjectsPage() {
@@ -22,7 +22,7 @@ export default function ProjectsPage() {
       <div id="top" />
       <Header cta />
       <main id="main">
-        {/* The first row of cards is on screen as the page opens, so those photos load first */}
+        {/* Same category cards as the home page; "All" and "View all projects" open /projects/all */}
         <Suspense fallback={null}>
           <ProjectList />
         </Suspense>

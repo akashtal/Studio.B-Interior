@@ -189,6 +189,7 @@
 .galleryItem { position: relative; background: var(--panel); border: 1px solid var(--line); }
 .galleryImg { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .galleryActions { display: flex; justify-content: space-between; border-top: 1px solid var(--line); }
+.photoCat { display: block; width: 100%; border: 0; border-top: 1px solid var(--line); background: transparent; padding: 6px 8px; font: inherit; font-size: 13px; }
 .iconBtn {
   flex: 1;
   padding: 6px 0;

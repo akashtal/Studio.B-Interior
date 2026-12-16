@@ -5,12 +5,13 @@ import Header from "@/components/Header";
 import Reveal from "@/components/Reveal";
 import WorkGrid from "@/components/WorkGrid";
 import { getProjects, liveContent } from "@/lib/content";
-import { categories, categoryFromSlug, categoryHref, categorySlug } from "@/lib/projects";
+import { categories, categoryFromSlug, categoryHref, categorySlug, projectsIn } from "@/lib/projects";
 import { site } from "@/lib/site";
 import styles from "@/components/sections/Work.module.css";
 
-// One page per category (/projects/category/interiors, …), opened from the home page's category cards.
-// The six categories are fixed, so every page is built ahead; the project list itself loads per visit.
+// One page per category (/projects/category/interiors, …). A category with projects never shows this
+// page: proxy.ts sends visitors on to its first project (/projects/category/<category>/<slug>). So in
+// practice it is the "coming soon" page for a category that has no projects yet.
 
 export function generateStaticParams() {
   return categories.map((c) => ({ category: categorySlug(c) }));
@@ -32,7 +33,7 @@ async function CategoryContent({ params }: { params: PageProps<"/projects/catego
   const category = categoryFromSlug((await params).category);
   if (!category) notFound();
   await liveContent();
-  const projects = (await getProjects()).filter((p) => p.category === category);
+  const projects = projectsIn(await getProjects(), category);
   return (
     <>
       <Reveal as="header" className={styles.head}>
