@@ -5,7 +5,7 @@ import Header from "@/components/Header";
 import Reveal from "@/components/Reveal";
 import WorkGrid from "@/components/WorkGrid";
 import { getProjects, liveContent } from "@/lib/content";
-import { allProjectsHref } from "@/lib/projects";
+import { allProjectsHref, categories } from "@/lib/projects";
 import styles from "@/components/sections/Work.module.css";
 
 // Every project in one list (the "All" card on the home and Projects pages opens this). The
@@ -20,7 +20,11 @@ export const metadata: Metadata = {
 
 async function AllProjects() {
   await liveContent();
-  const projects = await getProjects();
+  // Grouped by category in the site's order (Residential, Healthcare, Hospitality, Commercial,
+  // Interiors, Renovation, Landscape); within a category, the admin's order is kept.
+  const projects = (await getProjects()).toSorted(
+    (a, b) => categories.indexOf(a.category) - categories.indexOf(b.category),
+  );
   return (
     <>
       <Reveal as="header" className={styles.head}>
@@ -31,11 +35,11 @@ async function AllProjects() {
           All Projects
         </h1>
         <p className={`body ${styles.sub}`}>
-          {projects.length} projects across Guwahati and Northeast India. Open any one to see its photos.
+          Multiple projects across Guwahati and Northeast India. Open any one to see its photos.
         </p>
       </Reveal>
       {/* The first row of cards is on screen as the page opens, so those photos load first */}
-      <WorkGrid projects={projects} filters={false} eagerImages={3} />
+      <WorkGrid projects={projects} filters={false} badges={false} eagerImages={3} />
     </>
   );
 }

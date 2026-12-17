@@ -12,11 +12,14 @@ export default function WorkGrid({
   projects,
   eagerImages = 0,
   filters = true,
+  badges = true,
 }: {
   projects: Project[];
   eagerImages?: number;
   /** The category tabs; off on a category's own page. */
   filters?: boolean;
+  /** The category name at the bottom of each card; off on the all-projects page. */
+  badges?: boolean;
 }) {
   const [active, setActive] = useState<Category | "All">("All");
   const shown = active === "All" ? projects : projects.filter((p) => projectCategories(p).includes(active));
@@ -56,9 +59,11 @@ export default function WorkGrid({
               </div>
               {/* No project name on the card: just the category, centre-bottom.
                   The link covers the whole card; its accessible name still says which project it is. */}
-              <span className={styles.badge} aria-hidden="true">
-                {p.category}
-              </span>
+              {badges && (
+                <span className={styles.badge} aria-hidden="true">
+                  {p.category}
+                </span>
+              )}
               <Link href={`/projects/${p.slug}`} className={styles.link} aria-label={`${p.title} (${p.category}, ${p.location})`} />
             </article>
           </Reveal>

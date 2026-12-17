@@ -4,8 +4,9 @@ export type Category =
   | "Hospitality"
   | "Commercial"
   | "Interiors"
-  | "Landscape"
-  | "Renovation";
+  | "Renovation"
+    | "Landscape";
+
 
 /** In the order the site shows them (home page cards, filters). */
 export const categories: Category[] = [
@@ -14,8 +15,9 @@ export const categories: Category[] = [
   "Hospitality",
   "Commercial",
   "Interiors",
-  "Landscape",
   "Renovation",
+  "Landscape",
+
 ];
 
 /** The address part for a category's page: /projects/category/<slug>. */
@@ -43,8 +45,8 @@ export const categoryImage: Record<Category | "All", { src: string; alt: string 
   Commercial: { src: "/images/categories/commercial.jpg", alt: "Modern office building with a glass and aluminium facade" },
   Hospitality: { src: "/images/categories/hospitality.jpg", alt: "Hotel guest room with twin beds, padded headboards and a large window" },
   Renovation: { src: "/images/categories/renovation.jpg", alt: "Room under renovation with new timber stud walls and wiring" },
-  Landscape: { src: "/images/categories/landscape.jpg", alt: "Curved planted bed with a stepping-stone path across a lawn" },
   Healthcare: { src: "/images/categories/healthcare.jpg", alt: "Multi-storey hospital building with a blue glass facade" },
+  Landscape: { src: "/images/categories/landscape.jpg", alt: "Curved planted bed with a stepping-stone path across a lawn" },
   All: { src: "/images/categories/all.jpg", alt: "Contemporary two-storey house at dusk with pergola planters and a water feature" },
 };
 
@@ -102,7 +104,18 @@ export function projectCategories(p: Project): Category[] {
 }
 
 /** The projects with photos in a category, in the site's project order. */
-export const projectsIn = (projects: Project[], c: Category) => projects.filter((p) => projectCategories(p).includes(c));
+export const projectsIn = (projects: Project[], c: Category) => {
+  const list = projects.filter((p) => projectCategories(p).includes(c));
+  const lead = categoryLead[c] ?? [];
+  const rank = (p: Project) => (lead.includes(p.slug) ? lead.indexOf(p.slug) : lead.length);
+  return list.toSorted((a, b) => rank(a) - rank(b));
+};
+
+/** Projects that open a category, in this order (by slug). The rest follow in the admin's order.
+    The category's home page card opens the first one. */
+const categoryLead: Partial<Record<Category, string[]>> = {
+  Interiors: ["ruhul-amin-laskar-panjabari", "lambuk-sumer-shillong", "bimal-choudhary-sonapur"],
+};
 
 /** A project's page, shown for one of its categories: only that category's photos, and
     previous / next stay within the category. */

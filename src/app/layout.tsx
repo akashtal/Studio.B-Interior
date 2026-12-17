@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Cormorant_Garamond, Instrument_Sans, Lato, Playfair_Display, Space_Mono } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import Footer from "@/components/Footer";
 import { site } from "@/lib/site";
@@ -138,6 +139,9 @@ const jsonLd = {
   },
 };
 
+/** Google Tag Manager container. Tags, Analytics and other tracking are set up in GTM itself. */
+const GTM_ID = "GTM-KW5QH2W5";
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -153,12 +157,29 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body>
+        {/* Google Tag Manager (for visitors without JavaScript) */}
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+            title="Google Tag Manager"
+          />
+        </noscript>
         <a href="#main" className="skip-link">
           Skip to content
         </a>
         {children}
         {/* Hidden on /contact, which has its own slim footer (see Footer.module.css) */}
         <Footer />
+        {/* Google Tag Manager: loads after the page is interactive, so it never slows the first paint */}
+        <Script id="gtm" strategy="afterInteractive">
+          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());
+dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+(function(d,s){var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;
+j.src='https://www.googletagmanager.com/gtm.js?id=${GTM_ID}';f.parentNode.insertBefore(j,f);})(document,'script');`}
+        </Script>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}

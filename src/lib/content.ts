@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { parsePost, type Post, type PostMeta } from "./blog";
-import { projectsIn, seedProjects, type Category, type Project } from "./projects";
+import { categories, projectsIn, seedProjects, type Category, type Project } from "./projects";
 import { seedReels, type Reel } from "./reels";
 import { listText, readJson, readText } from "./storage";
 
@@ -31,18 +31,23 @@ export async function getProjects(): Promise<Project[]> {
   return readJson("projects.json", seedProjects);
 }
 
-/** One project by its slug, plus its neighbours in the list (for previous / next links).
-    With a category, only projects that have photos in it count, so previous / next stay inside it. */
+/** One project by its slug, plus its neighbours (for previous / next links).
+    Without a category: neighbours in the whole project list.
+    With a category: the category's projects in order, and after its last project, Next goes on
+    to the first project of the next category (Previous goes back the same way). After the last
+    category it starts again from the first. Each neighbour carries the category it is shown in. */
 export async function getProject(slug: string, category?: Category) {
   const all = await getProjects();
-  const projects = category ? projectsIn(all, category) : all;
-  const i = projects.findIndex((p) => p.slug === slug);
+  const seq: { project: Project; category?: Category }[] = category
+    ? categories.flatMap((c) => projectsIn(all, c).map((project) => ({ project, category: c })))
+    : all.map((project) => ({ project }));
+  const i = seq.findIndex((e) => e.project.slug === slug && e.category === category);
   if (i === -1) return null;
   return {
-    project: projects[i],
-    prev: projects[i - 1] ?? projects[projects.length - 1],
-    next: projects[i + 1] ?? projects[0],
-    total: projects.length,
+    project: seq[i].project,
+    prev: seq[(i - 1 + seq.length) % seq.length],
+    next: seq[(i + 1) % seq.length],
+    total: seq.length,
   };
 }
 

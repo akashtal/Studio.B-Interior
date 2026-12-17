@@ -20,8 +20,9 @@ import styles from "./project.module.css";
 
 // A project's page. Shown two ways:
 //   /projects/<slug>                         every photo; previous / next go through all projects
-//   /projects/category/<category>/<slug>     only that category's photos; previous / next stay in
-//                                            the category (opened from the home page category cards)
+//   /projects/category/<category>/<slug>     only that category's photos; previous / next go through
+//                                            the category, then on into the next one (opened from the
+//                                            home page category cards)
 
 const summary = (p: Project) =>
   paragraphs(p.description)[0]?.slice(0, 160) ??
@@ -63,7 +64,10 @@ export default async function ProjectView({ slug, category }: { slug: string; ca
   const cover = photos[0];
   const cats = projectCategories(p);
   const others = category ? cats.filter((c) => c !== category) : [];
-  const href = (s: string) => (category ? projectInCategoryHref(category, s) : `/projects/${s}`);
+  const href = (e: { project: Project; category?: Category }) =>
+    e.category ? projectInCategoryHref(e.category, e.project.slug) : `/projects/${e.project.slug}`;
+  // When a neighbour is in another category, its link says which one ("Next: Healthcare →").
+  const crossing = (e: { category?: Category }) => (e.category && e.category !== category ? e.category : null);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -153,14 +157,14 @@ export default async function ProjectView({ slug, category }: { slug: string; ca
         </div>
 
         {total > 1 && (
-          <nav className={styles.pager} aria-label={category ? `More ${category.toLowerCase()} projects` : "More projects"}>
-            <Link href={href(prev.slug)} className={styles.pagerLink}>
-              <span className="label muted">← Previous</span>
-              <span className={styles.pagerTitle}>{prev.title}</span>
+          <nav className={styles.pager} aria-label="More projects">
+            <Link href={href(prev)} className={styles.pagerLink}>
+              <span className="label muted">← Previous{crossing(prev) && `: ${crossing(prev)}`}</span>
+              <span className={styles.pagerTitle}>{prev.project.title}</span>
             </Link>
-            <Link href={href(next.slug)} className={`${styles.pagerLink} ${styles.pagerNext}`}>
-              <span className="label muted">Next →</span>
-              <span className={styles.pagerTitle}>{next.title}</span>
+            <Link href={href(next)} className={`${styles.pagerLink} ${styles.pagerNext}`}>
+              <span className="label muted">Next{crossing(next) && `: ${crossing(next)}`} →</span>
+              <span className={styles.pagerTitle}>{next.project.title}</span>
             </Link>
           </nav>
         )}
