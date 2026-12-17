@@ -9,6 +9,7 @@ import Work from "@/components/sections/Work";
 import CostGuide from "@/components/sections/CostGuide";
 import Reels from "@/components/sections/Reels";
 import About from "@/components/sections/About";
+import Reviews from "@/components/sections/Reviews";
 import Journal from "@/components/sections/Journal";
 import Contact from "@/components/sections/Contact";
 import { getProjects, liveContent } from "@/lib/content";
@@ -45,6 +46,7 @@ export default function HomePage() {
       <Hero />
       <main id="main">
         <Credentials placement="home" />
+        <Reviews />
         <Intro />
         <Services />
         <Suspense fallback={null}>

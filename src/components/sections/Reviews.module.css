@@ -1,0 +1,151 @@
+.section {
+  padding: 120px 0;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 40px;
+}
+.title { margin-top: 14px; }
+.em { font-style: italic; color: var(--gold); }
+.rule { width: 120px; margin-top: 18px; }
+
+/* Google score */
+.score { display: flex; align-items: center; gap: 18px; flex: none; }
+.average {
+  font-family: var(--serif);
+  font-size: 64px;
+  line-height: 1;
+  color: var(--ink);
+}
+.count { margin-top: 4px; font-size: 14px; color: var(--ink-2); }
+.google {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.stars { color: var(--gold); letter-spacing: 0.12em; font-size: 14px; line-height: 1; }
+.starsOff { color: var(--line); }
+
+/* Handwritten letters: small thumbnails with their quote beside them */
+.letters {
+  list-style: none;
+  margin: 0 0 48px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+.letter { display: grid; grid-template-columns: 110px 1fr; gap: 18px; align-items: center; }
+.letterLink {
+  display: block;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out);
+}
+.letterLink:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -20px rgba(70, 35, 26, 0.5); }
+.letterPic { display: block; width: 100%; height: auto; }
+.letterText blockquote {
+  font-family: var(--serif-display);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.letterText figcaption { margin-top: 8px; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.letterText strong { font-weight: 500; color: var(--ink); }
+
+/* Google reviews: auto-scrolling rows */
+.rows { display: grid; gap: 20px; }
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.track {
+  display: flex;
+  width: max-content;
+  animation: reviews-scroll var(--dur, 50s) linear infinite;
+}
+.marquee[data-reverse] .track { animation-direction: reverse; }
+.marquee:hover .track,
+.marquee:focus-within .track { animation-play-state: paused; }
+@keyframes reviews-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.row {
+  list-style: none;
+  margin: 0;
+  padding: 0 10px;
+  display: flex;
+  gap: 20px;
+  align-items: center; /* short and long reviews sit on one centre line */
+}
+.card {
+  width: 320px;
+  flex: none;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--bg);
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.who { display: flex; align-items: center; gap: 12px; }
+.avatar {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-size: 18px;
+  color: #fff;
+}
+.name { font-size: 15px; font-weight: 500; color: var(--ink); margin-bottom: 4px; }
+.text {
+  font-family: var(--serif-display);
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.noText { font-size: 13px; color: var(--ink-2); }
+/* Long reviews get a wider card, so no card is much taller than the rest */
+.card[data-size="long"] { width: 520px; }
+.card[data-size="short"] { width: 280px; }
+
+/* Star-only cards are shorter, so their row is more compact */
+.marquee[data-reverse] .card { width: 260px; padding: 16px 20px; }
+
+/* Reduced motion: no movement; the rows can be scrolled by hand instead */
+@media (prefers-reduced-motion: reduce) {
+  .track { animation: none; }
+  .marquee { overflow-x: auto; }
+  .row[aria-hidden] { display: none; }
+}
+
+@media (max-width: 1023px) {
+  .letters { grid-template-columns: 1fr; max-width: 520px; gap: 20px; }
+}
+@media (max-width: 809px) {
+  .section { padding: 80px 0; }
+  .head { flex-direction: column; align-items: flex-start; }
+  .letter { grid-template-columns: 90px 1fr; }
+  .card { width: 280px; }
+}
