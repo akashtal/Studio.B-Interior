@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import PostBody from "@/components/PostBody";
 import { formatDate } from "@/lib/blog";
-import { getPost, liveContent } from "@/lib/content";
+import { getPost, getPosts, liveContent } from "@/lib/content";
 import { breadcrumbs, site } from "@/lib/site";
 import styles from "../blog.module.css";
 
@@ -62,6 +62,14 @@ async function PostContent({
   await liveContent();
   const post = await getPost((await params).slug);
   if (!post) notFound();
+
+  // Neighbours in the journal (newest first). With only one post there is nothing to link to.
+  const posts = await getPosts();
+  const i = posts.findIndex((p) => p.slug === post.slug);
+  const many = i !== -1 && posts.length > 1;
+  const older = many ? posts[(i + 1) % posts.length] : null;
+  // With two posts both would be the same article: then only "Next" is shown.
+  const newer = many && posts.length > 2 ? posts[(i - 1 + posts.length) % posts.length] : null;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -131,6 +139,23 @@ async function PostContent({
             Start your project
           </Link>
         </div>
+        {/* Keep reading: the next (older) article and the previous (newer) one; it loops round. */}
+        {older && (
+          <nav className={styles.pager} aria-label="More articles">
+            {newer ? (
+              <Link href={`/blog/${newer.slug}`} className={styles.pagerLink} rel="prev">
+                <span className="label muted">← Previous article</span>
+                <span className={styles.pagerTitle}>{newer.title}</span>
+              </Link>
+            ) : (
+              <span aria-hidden="true" />
+            )}
+            <Link href={`/blog/${older.slug}`} className={`${styles.pagerLink} ${styles.pagerNext}`} rel="next">
+              <span className="label muted">Next article →</span>
+              <span className={styles.pagerTitle}>{older.title}</span>
+            </Link>
+          </nav>
+        )}
       </article>
       <script
         type="application/ld+json"

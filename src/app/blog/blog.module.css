@@ -101,3 +101,31 @@
   flex-wrap: wrap;
 }
 .ctaText { font-family: var(--serif); font-size: 24px; color: var(--ink); }
+
+/* Previous / next article at the end of a post */
+.pager {
+  margin-top: 56px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.pagerLink {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 22px 24px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  transition: background-color 0.4s var(--ease-out), border-color 0.4s var(--ease-out);
+}
+.pagerLink:hover { background: var(--panel); border-color: rgba(232, 150, 30, 0.45); }
+.pagerLink:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+.pagerNext { text-align: right; }
+.pagerTitle { font-family: var(--serif); font-size: 22px; line-height: 1.2; color: var(--ink); text-wrap: balance; }
+@media (max-width: 809.98px) {
+  .pager { grid-template-columns: 1fr; gap: 12px; margin-top: 40px; }
+  .pager > span:empty { display: none; }
+  .pagerLink { padding: 18px 20px; }
+  .pagerTitle { font-size: 19px; }
+}

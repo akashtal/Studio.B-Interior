@@ -38,7 +38,7 @@ export default function HomePage() {
           { src: "/images/loading/2.jpg", alt: "" },
           { src: "/images/loading/3.jpg", alt: "" },
           { src: "/images/loading/4.jpg", alt: "" },
-          { src: "/images/loading/5.jpg", alt: "" },
+          { src: "/images/loading/5-convention-centre.jpg", alt: "" },
           { src: "/images/loading/6.jpg", alt: "" },
         ]}
       />

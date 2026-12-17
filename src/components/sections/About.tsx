@@ -50,21 +50,13 @@ function AboutSummary() {
       <StudioIntro heading="h2" />
       <div className={`container ${styles.wrap}`}>
         <Reveal className={styles.copy}>
-          <h3 className={styles.title}>About us</h3>
+          <h3 className={styles.title}>Meet The Architect</h3>
           <p className={`label ${styles.tag}`}>Founder &amp; Principal Architect</p>
           <p className={styles.lead}>
             Bidisha Bhattacharya is the Founder and Principal Architect of Studio.B Architects, a
             Guwahati-based architecture and design practice.
           </p>
-          <p className={styles.para}>
-            After more than five years working in Mumbai, she returned to the Northeast and founded Studio.B
-            to bring together thoughtful design, practical planning and a strong understanding of how
-            buildings are actually built.
-          </p>
-          <p className={styles.para}>
-            She believes that good architecture begins with listening to the client, understanding the site
-            and getting the fundamentals right.
-          </p>
+
           <Link href="/about" className={`btn ${styles.more}`}>
             Read Bidisha&rsquo;s story <IconArrowUpRight width={12} height={12} />
           </Link>
@@ -80,10 +72,9 @@ function AboutProfile() {
   return (
     <section id="about" aria-labelledby="about-title">
       <StudioIntro heading="h1" />
-
       <div className={`container ${styles.wrap} ${styles.afterStudio}`}>
         <Reveal className={styles.copy}>
-          <h2 className={styles.title}>About Bidisha Bhattacharya</h2>
+          <h2 className={styles.title}>Meet The Architect</h2>
           <p className={styles.lead}>
             Bidisha Bhattacharya is the Founder and Principal Architect of Studio.B Architects, a
             Guwahati-based architecture and design practice.

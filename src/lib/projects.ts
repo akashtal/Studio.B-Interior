@@ -114,6 +114,15 @@ export const projectsIn = (projects: Project[], c: Category) => {
 /** Projects that open a category, in this order (by slug). The rest follow in the admin's order.
     The category's home page card opens the first one. */
 const categoryLead: Partial<Record<Category, string[]>> = {
+  Residential: [
+    "bhargav-nath-rukmini-nagar",
+    "moonmi-boruah-duliajan",
+    "jintu-borah",
+    "bidyut-buragohain-dhemaji",
+    "pinki-mani-das-sualkuchi",
+    "dr-bp-chakraborty-residence",
+    "rajen-rajbonshi-ghoramara",
+  ],
   Interiors: ["ruhul-amin-laskar-panjabari", "lambuk-sumer-shillong", "bimal-choudhary-sonapur"],
 };
 
