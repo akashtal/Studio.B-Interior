@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProjectGallery from "@/components/ProjectGallery";
+import CostGuide from "@/components/sections/CostGuide";
 import Reveal from "@/components/Reveal";
 import { getProject, liveContent } from "@/lib/content";
 import {
@@ -79,6 +80,7 @@ export default async function ProjectView({ slug, category }: { slug: string; ca
 
   return (
     <>
+      <CostGuide top />
       <article className={`container ${styles.page}`}>
         <Reveal as="header" className={styles.head}>
           <Link href={allProjectsHref} className={`label ${styles.back}`}>

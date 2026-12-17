@@ -32,25 +32,7 @@ export const reviews: Review[] = [
 export type Letter = { src: string; width: number; height: number; name: string; title: string; excerpt: string; alt: string };
 
 export const letters: Letter[] = [
-  {
-    src: "/images/testimonials/bhargav-nath.jpg",
-    width: 726,
-    height: 1280,
-    name: "Bhargav Nath",
-    title: "Letter of appreciation",
-    excerpt: "My home feels thoughtfully designed and truly reflects my vision.",
-    alt: "Handwritten letter of appreciation from Bhargav Nath about working with Bidisha Bhattacharya and Studio B Architects on his home",
-  },
-  {
-    src: "/images/testimonials/moonmi-boruah.jpg",
-    width: 727,
-    height: 1280,
-    name: "Moonmi Boruah",
-    title: "Gratitude letter",
-    excerpt: "Practical and budget-friendly solutions made the entire process smooth and enjoyable.",
-    alt: "Handwritten gratitude letter from Moonmi Boruah thanking Studio B Architects and Bidisha Bhattacharya for her project",
-  },
-  {
+    {
     src: "/images/testimonials/chakravarty.jpg",
     width: 734,
     height: 1280,
@@ -59,6 +41,25 @@ export const letters: Letter[] = [
     excerpt: "I feel we were lucky to have her to work with our project.",
     alt: "Handwritten letter from Dr. Bhabani Pd Chakravarty about Bidisha Bhattacharya's work on the design of his home",
   },
+  {
+    src: "/images/testimonials/bhargav-nath.jpg",
+    width: 726,
+    height: 1280,
+    name: "Mr. Bhargav Nath",
+    title: "Letter of appreciation",
+    excerpt: "My home feels thoughtfully designed and truly reflects my vision.",
+    alt: "Handwritten letter of appreciation from Bhargav Nath about working with Bidisha Bhattacharya and Studio B Architects on his home",
+  },
+  {
+    src: "/images/testimonials/moonmi-boruah.jpg",
+    width: 727,
+    height: 1280,
+    name: "Ms. Moonmi Boruah",
+    title: "Gratitude letter",
+    excerpt: "Practical and budget-friendly solutions made the entire process smooth and enjoyable.",
+    alt: "Handwritten gratitude letter from Moonmi Boruah thanking Studio B Architects and Bidisha Bhattacharya for her project",
+  },
+
 ];
 
 const withText = reviews.filter((r) => r.text);

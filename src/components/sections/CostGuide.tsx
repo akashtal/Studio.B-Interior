@@ -3,12 +3,15 @@ import Reveal from "@/components/Reveal";
 import { getFeeConfig } from "@/lib/fees";
 import styles from "./CostGuide.module.css";
 
-/** Cost calculator. Prices come from .env (see src/lib/fees.ts). */
-export default function CostGuide() {
+/**
+ * Cost calculator. Prices come from .env (see src/lib/fees.ts).
+ * `top`: shown first on a project page, so it sits under the header with less space around it.
+ */
+export default function CostGuide({ top = false }: { top?: boolean }) {
   const config = getFeeConfig();
 
   return (
-    <section id="cost-guide" className={styles.section} aria-labelledby="cost-title">
+    <section id="cost-guide" className={`${styles.section} ${top ? styles.top : ""}`} aria-labelledby="cost-title">
       <div className="container">
         <Reveal className={styles.head}>
           <p className="label muted">(Cost guide)</p>

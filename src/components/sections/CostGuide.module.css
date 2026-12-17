@@ -2,6 +2,13 @@
   padding: 120px 0;
   border-top: 1px solid var(--line);
 }
+/* At the top of a project page: right under the header, divided from the project by a line */
+.top {
+  padding: 56px 0 72px;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 809px) { .top { padding: 40px 0 56px; } }
 .head {
   max-width: 640px;
   margin-bottom: 48px;

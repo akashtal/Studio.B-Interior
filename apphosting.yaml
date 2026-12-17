@@ -17,7 +17,7 @@ env:
   # redirect (<this>/admin/instagram/callback, registered in the Meta app). No "/" at the end.
   # Change it here when you add your own domain, then redeploy.
   - variable: NEXT_PUBLIC_SITE_URL
-    value: https://websites--websites20.asia-southeast1.hosted.app
+    value: https://studiobarchitects.org
     availability:
       - BUILD
       - RUNTIME
