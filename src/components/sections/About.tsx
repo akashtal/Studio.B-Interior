@@ -29,7 +29,7 @@ function StudioIntro({ heading: H }: { heading: "h1" | "h2" }) {
     <div className={`container ${styles.studio}`}>
       <Reveal className={styles.studioInner}>
         <p className={`label ${styles.eyebrow}`}>About us</p>
-        <H id="about-title" className={styles.title}>
+        <H id="about-title" className={`${styles.title} ${styles.oneLine} ${styles.oneLineLong}`}>
           About Studio.B Architects
         </H>
         <span className={`rule ${styles.studioRule}`} aria-hidden="true" />
@@ -50,7 +50,7 @@ function AboutSummary() {
       <StudioIntro heading="h2" />
       <div className={`container ${styles.wrap}`}>
         <Reveal className={styles.copy}>
-          <h3 className={styles.title}>Meet The Architect</h3>
+          <h3 className={`${styles.title} ${styles.oneLine}`}>Meet The Architect</h3>
           <p className={`label ${styles.tag}`}>Founder &amp; Principal Architect</p>
           <p className={styles.lead}>
             Bidisha Bhattacharya is the Founder and Principal Architect of Studio.B Architects, a
@@ -74,7 +74,7 @@ function AboutProfile() {
       <StudioIntro heading="h1" />
       <div className={`container ${styles.wrap} ${styles.afterStudio}`}>
         <Reveal className={styles.copy}>
-          <h2 className={styles.title}>Meet The Architect</h2>
+          <h2 className={`${styles.title} ${styles.oneLine}`}>Meet The Architect</h2>
           <p className={styles.lead}>
             Bidisha Bhattacharya is the Founder and Principal Architect of Studio.B Architects, a
             Guwahati-based architecture and design practice.

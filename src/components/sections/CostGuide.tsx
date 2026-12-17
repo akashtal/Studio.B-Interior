@@ -16,22 +16,18 @@ export default function CostGuide({ top = false }: { top?: boolean }) {
         <Reveal className={styles.head}>
           <p className="label muted">(Cost guide)</p>
           <h2 id="cost-title" className="display">
-            What will your interior
-            <br />
-            design <em className={styles.em}>cost?</em>
+            Get an approximate <em className={styles.em}>cost</em> for your project.
           </h2>
           <span className={`rule ${styles.rule}`} aria-hidden="true" />
           <p className={`body ${styles.intro}`}>
-            Our design fee is based on the size and type of space. Pick what you’re planning, enter the area and get an
-            instant estimate.
+            Explore a ballpark estimate for the construction or interior work of your space. Select the type, enter the
+            area and get a quick estimate. Design fees, approvals and other professional charges are separate.
           </p>
         </Reveal>
 
         <Reveal delay={0.1}>
           <FeeCalculator config={config} />
         </Reveal>
-
-    
       </div>
     </section>
   );

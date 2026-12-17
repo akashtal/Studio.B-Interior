@@ -5,7 +5,7 @@ import Header from "@/components/Header";
 import Reveal from "@/components/Reveal";
 import WorkGrid from "@/components/WorkGrid";
 import { getProjects, liveContent } from "@/lib/content";
-import { allProjectsHref, categories } from "@/lib/projects";
+import { allProjectsHref, categories, projectsIn } from "@/lib/projects";
 import styles from "@/components/sections/Work.module.css";
 
 // Every project in one list (the "All" card on the home and Projects pages opens this). The
@@ -20,11 +20,11 @@ export const metadata: Metadata = {
 
 async function AllProjects() {
   await liveContent();
-  // Grouped by category in the site's order (Residential, Healthcare, Hospitality, Commercial,
-  // Interiors, Renovation, Landscape); within a category, the admin's order is kept.
-  const projects = (await getProjects()).toSorted(
-    (a, b) => categories.indexOf(a.category) - categories.indexOf(b.category),
-  );
+  // Grouped by main category in the site's order (Residential, Healthcare, Hospitality, Commercial,
+  // Interiors, Renovation, Landscape). Within a category, the set order applies (Residential starts
+  // with Bhargav Nath, Interiors with Ruhul Amin Laskar; see categoryLead), then the admin's order.
+  const all = await getProjects();
+  const projects = categories.flatMap((c) => projectsIn(all, c).filter((p) => p.category === c));
   return (
     <>
       <Reveal as="header" className={styles.head}>

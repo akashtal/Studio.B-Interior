@@ -87,7 +87,7 @@ export default function Reviews() {
             <p className={styles.average}>{average.toFixed(1)}</p>
             <div>
               <Stars rating={Math.round(average)} />
-              <p className={styles.count}>{count} reviews on Google</p>
+              <p className={styles.count}>90+ reviews on Google</p>
               <a href={site.mapsUrl} target="_blank" rel="noopener noreferrer" className={styles.google}>
                 See us on Google <IconArrowUpRight width={11} height={11} />
               </a>

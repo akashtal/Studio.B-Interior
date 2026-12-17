@@ -138,6 +138,14 @@
   color: var(--ink);
 }
 
+/* Desktop: the eight services sit four across, in two rows */
+@media (min-width: 1200px) {
+  .list { grid-template-columns: repeat(4, 1fr); column-gap: 36px; }
+  .item { grid-template-columns: 60px 1px 1fr; gap: 18px; }
+  .icon { width: 60px; height: 68px; }
+  .icon svg { width: 38px; height: 38px; }
+}
+
 @media (max-width: 1199.98px) {
   .list { grid-template-columns: repeat(2, 1fr); }
 }

@@ -14,7 +14,9 @@
   height: 100svh;
   min-height: 680px;
   overflow: hidden;
+  /* z-index (not just isolation): the hero's fixed header must stay above every later section */
   isolation: isolate;
+  z-index: 30;
   background: #efe0d5;
 }
 :global(html:has([data-preloader])) .hero,
@@ -60,7 +62,6 @@
     linear-gradient(180deg, rgba(245, 233, 226, 0.35) 0, rgba(245, 233, 226, 0) 140px);
 }
 
-.hero > header { z-index: 20; }
 
 /* ---------- Copy ---------- */
 .copy {
@@ -257,8 +258,10 @@
   }
 }
 
-/* ---------- Phone: copy over the sky, the whole house below ---------- */
-@media (max-width: 809.98px) {
+/* ---------- Phone and portrait tablet: copy over the sky, the whole house below ---------- */
+/* A tablet held upright is much taller than wide, so the copy would sit across the house:
+   it gets the stacked layout too (landscape tablets keep the full-screen photo). */
+@media (max-width: 809.98px), (max-width: 1199.98px) and (orientation: portrait) {
   .hero {
     display: flex;
     flex-direction: column;
@@ -266,7 +269,6 @@
     min-height: 0;
     background: linear-gradient(180deg, #f1e5dd 0%, #eedcd2 100%);
   }
-  .hero > header { order: 0; }
   .media {
     order: 2;
     position: relative;
@@ -312,6 +314,16 @@
   .sectors li { padding: 0 7px; }
   .sectors li:first-child { padding-left: 0; }
   .scroll { display: none; }
+}
+
+/* Portrait tablet: the stacked layout with roomier type */
+@media (min-width: 810px) and (max-width: 1199.98px) and (orientation: portrait) {
+  .copy { padding-top: 56px; max-width: 760px; }
+  .title { font-size: clamp(50px, 6.6vw, 68px); }
+  .deck { font-size: 17px; max-width: 560px; }
+  .media { aspect-ratio: 16 / 11; margin-top: -48px; }
+  .sectors { font-size: 11px; padding-block: 24px 28px; }
+  .sectors li { padding: 0 14px; }
 }
 
 /* Very small phones: the four sectors wrap, so use plain spacing instead of dividers */

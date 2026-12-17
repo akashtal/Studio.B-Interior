@@ -26,7 +26,7 @@ export default async function Journal() {
             </h2>
             <span className={`rule ${styles.rule}`} aria-hidden="true" />
             <p className={`body ${styles.intro}`}>
-              Guides and stories on planning, building and interiors in Guwahati and Northeast India.
+              Guides and stories on planning, architecture and interiors in Guwahati and Northeast India.
             </p>
           </div>
           <Link href="/blog" className={`btn ${styles.all}`}>

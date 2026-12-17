@@ -17,7 +17,7 @@ export const services: Service[] = [
   { title: "Interior Design", text: "Create spaces that feel like you.", Icon: IconChair },
   { title: "Renovation & Remodelling", text: "Give new life to your existing spaces.", Icon: IconHammerRoof },
   { title: "Building Permission", text: "Handle legal guidelines and secure project approval.", Icon: IconApproved },
-  { title: "Landscape Design", text: "Blend nature beautifully with your built environment.", Icon: IconLeaf },
+  { title: "Landscape Design", text: "Blend nature beautifully with your built surroundings.", Icon: IconLeaf },
   { title: "Project Consultation", text: "Get expert advice before you begin.", Icon: IconChat },
   {
     title: "Doors, Windows & Finishes",

@@ -63,7 +63,7 @@ function ContactHome() {
             Let’s talk about <em>your space.</em>
           </h2>
           <p className={`body ${styles.intro}`}>
-            A new home, an interior, a renovation or a larger building in Northeast India: tell us what you have in
+            A new home, an interior, a renovation or a larger architectural project in Northeast India: tell us what you have in
             mind and where.
           </p>
 

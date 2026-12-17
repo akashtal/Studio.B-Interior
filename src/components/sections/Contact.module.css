@@ -48,7 +48,7 @@
 .quickBtn { padding: 15px 22px; }
 .socials { margin-top: 36px; gap: 16px; }
 
-.formCol { position: sticky; top: 24px; }
+.formCol { position: sticky; top: calc(var(--bar-h) + 24px); }
 
 /* ───────── Home-page version ───────── */
 .home { border-top: 1px solid var(--line); }
@@ -292,7 +292,7 @@
   padding-top: 48px;
   border-top: 1px solid var(--line);
 }
-.enquiryCopy { position: sticky; top: 24px; }
+.enquiryCopy { position: sticky; top: calc(var(--bar-h) + 24px); }
 .enquiryTitle {
   margin-top: 22px;
   font-family: var(--serif);

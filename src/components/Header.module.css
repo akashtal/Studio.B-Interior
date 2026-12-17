@@ -1,7 +1,16 @@
 /* Measured on the reference at 1440px: 72px bar, wordmark at x58, links 64px apart. */
+/* The slot holds the header's place in the page; the header itself is fixed to the screen top. */
+.slot { position: relative; z-index: 40; height: 72px; flex: none; }
+.heroSlot { height: 92px; }
+
 .header {
-  position: relative;
-  z-index: 20;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background: var(--bg);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease, height 0.3s var(--ease-out), padding 0.3s var(--ease-out);
   height: 72px;
   display: flex;
   align-items: center;
@@ -65,8 +74,12 @@
   .nav ul { gap: 40px; }
 }
 
+/* Once the page scrolls, the bar gets a hairline shadow so it reads above the content */
+:global(html[data-scrolled]) .header { box-shadow: 0 1px 0 var(--line), 0 6px 18px rgba(70, 35, 26, 0.06); }
+
 /* Tablet and phone: wordmark on top, all five links in one line beneath it (no menu button) */
 @media (max-width: 1199.98px) {
+  .slot, .heroSlot { height: var(--header-h); }
   .header {
     height: var(--header-h);
     flex-direction: column;
@@ -94,6 +107,7 @@
 
 /* Phones: wordmark left, three-line menu button right; links live in the drawer */
 @media (max-width: 809.98px) {
+  .slot, .heroSlot { height: 68px; }
   .header {
     height: 68px;
     flex-direction: row;
@@ -206,7 +220,12 @@
 }
 
 /* ---------- Home hero variant (matches the hero reference) ---------- */
-.hero { padding-top: 14px; height: 92px; }
+/* Transparent over the hero photo; solid once the page scrolls (desktop: slims to 72px) */
+.hero { padding-top: 14px; height: 92px; background: transparent; }
+:global(html[data-scrolled]) .hero { background: var(--bg); }
+@media (min-width: 1200px) {
+  :global(html[data-scrolled]) .hero { height: 72px; padding-top: 0; }
+}
 .hero .wordmark {
   font-family: var(--serif-hero);
   font-weight: 500;

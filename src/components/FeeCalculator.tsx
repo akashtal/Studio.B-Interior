@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type ComponentType, type SVGProps } from "react";
 import { useRouter } from "next/navigation";
-import { estimate, type FeeConfig, type LocationKey, type PackageKey, type ProjectKind } from "@/lib/fees";
+import { estimate, floors, rateFor, type FeeConfig, type PackageKey, type ProjectKind } from "@/lib/fees";
 import { waHref } from "@/lib/links";
 import { IconRuler, IconWhatsApp } from "./icons";
 import { CalcBuilding, CalcInterior } from "./PlanIcons";
@@ -15,15 +15,8 @@ const kinds: { key: ProjectKind; label: string; Icon: ComponentType<SVGProps<SVG
 
 const packages: { key: PackageKey; label: string }[] = [
   { key: "standard", label: "Standard" },
-  { key: "premium", label: "Premium" },
+  { key: "executive", label: "Executive" },
   { key: "luxury", label: "Luxury" },
-];
-
-const locations: { key: LocationKey; label: string }[] = [
-  { key: "guwahati", label: "Guwahati" },
-  { key: "assam", label: "Elsewhere in Assam" },
-  { key: "northeast", label: "Other Northeast states" },
-  { key: "other", label: "Outside Northeast India" },
 ];
 
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
@@ -54,15 +47,17 @@ export default function FeeCalculator({ config }: { config: FeeConfig }) {
   const id = useId();
   const router = useRouter();
   const [kind, setKind] = useState<ProjectKind>("architecture");
-  const [area, setArea] = useState(1000);
+  const [area, setArea] = useState(1200);
   const [useDims, setUseDims] = useState(false);
   const [dims, setDims] = useState<[string, string]>(["", ""]);
-  const [pkg, setPkg] = useState<PackageKey>("premium");
-  const [location, setLocation] = useState<LocationKey>("guwahati");
+  const [pkg, setPkg] = useState<PackageKey>(packages[0].key);
+  const [floor, setFloor] = useState(0);
+  const building = kind === "architecture";
 
-  // The result is named for what is being estimated.
-  const resultLabel = kind === "interior" ? "Estimated interior execution cost" : "Estimated construction cost";
-  const result = useMemo(() => estimate(config, kind, area, pkg, location), [config, kind, area, pkg, location]);
+  const resultLabel = "Approx. project cost";
+  // Building: package rate for the ground floor, plus a step per floor up. Interiors: package rate.
+  const rate = rateFor(config, kind, pkg, floor);
+  const result = useMemo(() => estimate(config, kind, area, pkg, floor), [config, kind, area, pkg, floor]);
   const total = useCountUp(result);
 
   function setDim(i: 0 | 1, v: string) {
@@ -78,8 +73,10 @@ export default function FeeCalculator({ config }: { config: FeeConfig }) {
       `• Project: ${kinds.find((k) => k.key === kind)!.label}`,
       `• Area: ${plain.format(area)} sq ft`,
       `• Package: ${packages.find((p) => p.key === pkg)!.label}`,
-      `• Location: ${locations.find((l) => l.key === location)!.label}`,
+      ...(building ? [`• Floor: ${floors[floor]}`] : []),
+      `• Rate: ${inr.format(rate)} per sq ft`,
       `• ${resultLabel}: ${inr.format(result)}`,
+      `(Indicative only. Design fees, site supervision and GST are separate.)`,
     ];
   }
 
@@ -95,7 +92,7 @@ export default function FeeCalculator({ config }: { config: FeeConfig }) {
     <div className={styles.wrap}>
       <form className={styles.form} onSubmit={(e) => e.preventDefault()} aria-labelledby={`${id}-title`}>
         <h3 id={`${id}-title`} className={styles.calcTitle}>
-          Estimated Project Cost Calculator
+          Project Cost Calculator
         </h3>
         {/* 1. Project type */}
         <fieldset className={styles.step}>
@@ -169,47 +166,51 @@ export default function FeeCalculator({ config }: { config: FeeConfig }) {
           )}
         </fieldset>
 
-        {/* 3. Package + 4. Location */}
-        <div className={styles.twoUp}>
+        {/* 3. Package */}
+        <fieldset className={styles.step}>
+          <legend className={styles.legend}>
+            <span className={styles.num}>(03)</span> Package
+          </legend>
+          <div className={styles.packages}>
+            {packages.map((p) => (
+              <label key={p.key} className={styles.pkg} data-checked={p.key === pkg ? "" : undefined}>
+                <input
+                  type="radio"
+                  name={`${id}-pkg`}
+                  value={p.key}
+                  checked={p.key === pkg}
+                  onChange={() => setPkg(p.key)}
+                  className="sr-only"
+                />
+                <span className={styles.pkgHead}>{p.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        {/* 4. Floor (buildings only): each floor up adds to the rate per sq ft */}
+        {building && (
           <fieldset className={styles.step}>
             <legend className={styles.legend}>
-              <span className={styles.num}>(03)</span> Design package
+              <span className={styles.num}>(04)</span> Which floor?
             </legend>
-            <div className={styles.packages}>
-              {packages.map((p) => (
-                <label key={p.key} className={styles.pkg} data-checked={p.key === pkg ? "" : undefined}>
+            <div className={styles.floors}>
+              {floors.map((label, i) => (
+                <label key={label} className={styles.pkg} data-checked={i === floor ? "" : undefined}>
                   <input
                     type="radio"
-                    name={`${id}-pkg`}
-                    value={p.key}
-                    checked={p.key === pkg}
-                    onChange={() => setPkg(p.key)}
+                    name={`${id}-floor`}
+                    value={i}
+                    checked={i === floor}
+                    onChange={() => setFloor(i)}
                     className="sr-only"
                   />
-                  <span className={styles.pkgHead}>{p.label}</span>
+                  <span className={styles.pkgHead}>{label}</span>
                 </label>
               ))}
             </div>
           </fieldset>
-
-          <fieldset className={styles.step}>
-            <legend className={styles.legend}>
-              <span className={styles.num}>(04)</span> Project location
-            </legend>
-            <select
-              className={styles.select}
-              value={location}
-              onChange={(e) => setLocation(e.target.value as LocationKey)}
-              aria-label="Project location"
-            >
-              {locations.map((l) => (
-                <option key={l.key} value={l.key}>
-                  {l.label}
-                </option>
-              ))}
-            </select>
-          </fieldset>
-        </div>
+        )}
       </form>
 
       {/* Result */}
@@ -217,9 +218,18 @@ export default function FeeCalculator({ config }: { config: FeeConfig }) {
         <div className={styles.resultTop} aria-live="polite">
           <p className={styles.resultLabel}>({resultLabel})</p>
           <p className={styles.total}>{inr.format(total)}</p>
+          <p className={styles.rate}>
+            {plain.format(area)} sq ft × {inr.format(rate)}/sq ft
+          </p>
         </div>
-        <button type="button" className={`btn ${styles.cta}`} onClick={requestQuote} disabled={result === 0}>
-          <span className={styles.ctaLong}>Get an exact quote</span>
+        <button
+          type="button"
+          className={`btn ${styles.cta}`}
+          onClick={requestQuote}
+          disabled={result === 0}
+          aria-label={`Get a quote, with the approx. project cost of ${inr.format(result)}`}
+        >
+          <span className={styles.ctaLong}>Get a quote</span>
           <span className={styles.ctaShort}>Get quote</span>
         </button>
         <a
@@ -227,11 +237,18 @@ export default function FeeCalculator({ config }: { config: FeeConfig }) {
           target="_blank"
           rel="noopener noreferrer"
           className={`btn btn-wa ${styles.wa}`}
-          aria-label="Send this estimate on WhatsApp"
+          aria-label={`Send the approx. project cost of ${inr.format(result)} on WhatsApp`}
         >
           <IconWhatsApp width={16} height={16} />
-          <span className={styles.waLabel}>Send estimate on WhatsApp</span>
+          <span className={styles.waLabel}>Send approx. project cost on WhatsApp</span>
         </a>
+        {/* Always beside the price (pinned with it on phones), so the estimate is never seen without it */}
+        <p className={styles.note}>
+          Indicative only. Design fees, site supervision and GST are extra.{" "}
+          <a href={`#${id}-info`} className={styles.noteLink}>
+            Details
+          </a>
+        </p>
       </aside>
 
       {/* Estimate information */}
@@ -243,7 +260,7 @@ export default function FeeCalculator({ config }: { config: FeeConfig }) {
               Estimate Information
             </h3>
             <p>
-              The amount displayed is an indicative construction cost estimate based on the details provided in the
+              The amount displayed is an indicative project cost estimate based on the details provided in the
               parameters considered in this calculator.
             </p>
             <p>

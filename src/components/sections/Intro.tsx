@@ -6,9 +6,9 @@ import Reveal from "@/components/Reveal";
 import HouseBuild from "@/components/HouseBuild";
 
 const plans = [
-  { label: "Build a home", type: "build-home", Icon: PlanHome },
+  { label: "Design a home", type: "build-home", Icon: PlanHome },
   { label: "Renovate a home", type: "renovate-home", Icon: PlanRenovate },
-  { label: "Build commercial", type: "commercial", Icon: PlanCommercial },
+  { label: "Design commercial", type: "commercial", Icon: PlanCommercial },
   { label: "Create hospitality", type: "hospitality", Icon: PlanHospitality },
   { label: "Property advisory", type: "advisory", Icon: PlanAdvisory },
   { label: "I'm not sure where to start", type: "not-sure", Icon: PlanUnsure },

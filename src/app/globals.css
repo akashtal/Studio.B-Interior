@@ -19,6 +19,7 @@
 
   --gutter: 58px;
   --header-h: 72px;
+  --bar-h: 72px;            /* height of the fixed header bar once scrolled */
   --maxw: 1440px;
 
   --serif: var(--font-bodoni), "Bodoni Moda", serif;
@@ -30,10 +31,10 @@
 }
 
 @media (max-width: 1199.98px) {
-  :root { --gutter: 40px; --header-h: 118px; }
+  :root { --gutter: 40px; --header-h: 118px; --bar-h: 118px; }
 }
 @media (max-width: 809.98px) {
-  :root { --gutter: 24px; --header-h: auto; }
+  :root { --gutter: 24px; --header-h: auto; --bar-h: 68px; }
 }
 
 *,
@@ -179,3 +180,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   height: 2px;
   background: var(--accent);
 }
+
+/* In-page links land below the fixed header */
+html { scroll-padding-top: var(--bar-h); }

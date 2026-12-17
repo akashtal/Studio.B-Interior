@@ -28,7 +28,7 @@ export const categoryHref = (c: Category) => `/projects/category/${categorySlug(
 /**
  * Home page category cards: one checked photo per category, each saved at exactly 3:2 (the card's
  * shape) so the card shows the whole photo. Sources:
- *  - interiors, residential: the studio's own projects (Ruhul Amin Laskar; Rajen Rajbonshi)
+ *  - interiors, residential: the studio's own projects (Ruhul Amin Laskar; Bhargav Nath)
  *  - commercial, hospitality: rawpixel public-domain (CC0) photos 5907594, 6041294
  *  - renovation: a crop of the Home Renovation project's wall-framing photo (CC0, below)
  *  - landscape: WordPress Photo Directory, CC0, by Mohammed Kateregga (photo 9076a25dca)
@@ -41,7 +41,7 @@ export const categoryHref = (c: Category) => `/projects/category/${categorySlug(
  */
 export const categoryImage: Record<Category | "All", { src: string; alt: string }> = {
   Interiors: { src: "/images/categories/interiors.jpg", alt: "Warm-lit kitchen with a breakfast counter, marble backsplash and folding glass doors" },
-  Residential: { src: "/images/categories/residential.jpg", alt: "Contemporary three-storey house at dusk with lit balconies and a car porch" },
+  Residential: { src: "/images/categories/residential-bhargav.jpg", alt: "Bhargav Nath residence at night: lit balconies with timber soffits and a pergola" },
   Commercial: { src: "/images/categories/commercial.jpg", alt: "Modern office building with a glass and aluminium facade" },
   Hospitality: { src: "/images/categories/hospitality.jpg", alt: "Hotel guest room with twin beds, padded headboards and a large window" },
   Renovation: { src: "/images/categories/renovation.jpg", alt: "Room under renovation with new timber stud walls and wiring" },
