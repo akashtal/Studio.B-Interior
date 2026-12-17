@@ -22,15 +22,35 @@ function Photo({ eager }: { eager: boolean }) {
   );
 }
 
-/** Home-page "About us": a short founder introduction that links to the full profile. */
+/** "About Studio.B Architects": the practice in one paragraph. First on /about (as the page's h1)
+    and on the home page above the founder introduction. */
+function StudioIntro({ heading: H }: { heading: "h1" | "h2" }) {
+  return (
+    <div className={`container ${styles.studio}`}>
+      <Reveal className={styles.studioInner}>
+        <p className={`label ${styles.eyebrow}`}>About us</p>
+        <H id="about-title" className={styles.title}>
+          About Studio.B Architects
+        </H>
+        <span className={`rule ${styles.studioRule}`} aria-hidden="true" />
+        <p className={styles.lead}>
+          Studio.B Architects is a Guwahati-based architecture and design practice working across Northeast
+          India. The firm focuses on creating thoughtful, functional and context-responsive spaces through
+          architecture, interior design, renovation and project planning.
+        </p>
+      </Reveal>
+    </div>
+  );
+}
+
+/** Home-page "About us": the studio, then a short founder introduction that links to the full profile. */
 function AboutSummary() {
   return (
     <section id="about" className={styles.home} aria-labelledby="about-title">
+      <StudioIntro heading="h2" />
       <div className={`container ${styles.wrap}`}>
         <Reveal className={styles.copy}>
-          <h2 id="about-title" className={styles.title}>
-            About us
-          </h2>
+          <h3 className={styles.title}>About us</h3>
           <p className={`label ${styles.tag}`}>Founder &amp; Principal Architect</p>
           <p className={styles.lead}>
             Bidisha Bhattacharya is the Founder and Principal Architect of Studio.B Architects, a
@@ -59,20 +79,7 @@ function AboutSummary() {
 function AboutProfile() {
   return (
     <section id="about" aria-labelledby="about-title">
-      <div className={`container ${styles.studio}`}>
-        <Reveal className={styles.studioInner}>
-          <p className={`label ${styles.eyebrow}`}>About us</p>
-          <h1 id="about-title" className={styles.title}>
-            About Studio.B Architects
-          </h1>
-          <span className={`rule ${styles.studioRule}`} aria-hidden="true" />
-          <p className={styles.lead}>
-            Studio.B Architects is a Guwahati-based architecture and design practice working across Northeast
-            India. The firm focuses on creating thoughtful, functional and context-responsive spaces through
-            architecture, interior design, renovation and project planning.
-          </p>
-        </Reveal>
-      </div>
+      <StudioIntro heading="h1" />
 
       <div className={`container ${styles.wrap} ${styles.afterStudio}`}>
         <Reveal className={styles.copy}>
