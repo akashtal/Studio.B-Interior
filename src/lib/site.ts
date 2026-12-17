@@ -55,6 +55,17 @@ export const nav = [
   { label: "About", href: "/about" },
 ];
 
+/** Schema.org breadcrumb trail ([name, path] pairs from the home page down) for a page's JSON-LD. */
+export const breadcrumbs = (trail: [string, string][]) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: trail.map(([name, path], i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name,
+    item: `${site.url}${path === "/" ? "" : path}`,
+  })),
+});
+
 export const telHref = (p: string) => `tel:+91${p}`;
 
 // WhatsApp + call helpers live in ./links (kept separate so client components import only what they need).

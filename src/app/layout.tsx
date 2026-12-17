@@ -3,6 +3,7 @@ import { Bodoni_Moda, Cormorant_Garamond, Instrument_Sans, Lato, Playfair_Displa
 import Script from "next/script";
 import "./globals.css";
 import Footer from "@/components/Footer";
+import { services } from "@/components/sections/Services";
 import { site } from "@/lib/site";
 
 const bodoni = Bodoni_Moda({
@@ -91,7 +92,16 @@ export const metadata: Metadata = {
     description: site.description,
     images: ["/images/landscape-villa-guwahati.jpg"],
   },
-  robots: { index: true, follow: true },
+  robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  // Search Console / Bing Webmaster ownership checks: paste the code each one gives you (only the
+  // content="..." value of its meta tag) into these settings in apphosting.yaml or .env.
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() || undefined,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim()
+      ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION.trim() }
+      : undefined,
+  },
+  category: "Architecture and interior design",
   formatDetection: { telephone: true, email: true, address: true },
 };
 
@@ -101,12 +111,14 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
+// Structured data for Google and AI answer engines: who the studio is, where, what it does.
+const business = {
   "@type": "ProfessionalService",
   "@id": `${site.url}/#business`,
   name: site.name,
+  alternateName: ["Studio B Architects", "Studio.B"],
   description: site.description,
+  slogan: site.tagline,
   url: site.url,
   image: `${site.url}/images/landscape-villa-guwahati.jpg`,
   logo: `${site.url}/logo.png`,
@@ -120,7 +132,12 @@ const jsonLd = {
     postalCode: site.address.postalCode,
     addressCountry: site.address.country,
   },
-  areaServed: { "@type": "Place", name: site.areaServed },
+  hasMap: site.mapsUrl,
+  areaServed: [
+    { "@type": "City", name: "Guwahati" },
+    { "@type": "State", name: "Assam" },
+    { "@type": "Place", name: site.areaServed },
+  ],
   knowsAbout: [
     "Architecture",
     "Interior design",
@@ -129,18 +146,46 @@ const jsonLd = {
     "Landscape design",
     "Project consultation",
   ],
+  // What the studio offers, as Google and AI assistants read it.
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "Architecture and interior design services",
+    itemListElement: services.map((s) => ({
+      "@type": "Offer",
+      itemOffered: { "@type": "Service", name: s.title, description: s.text, areaServed: site.areaServed },
+    })),
+  },
   // The studio's own profiles; the founder's personal LinkedIn belongs to her, below.
   sameAs: site.socials.filter((s) => s.url && !s.person).map((s) => s.url),
-  founder: {
-    "@type": "Person",
-    name: site.founder.name,
-    jobTitle: site.founder.jobTitle,
-    sameAs: site.socials.filter((s) => s.url && s.person).map((s) => s.url),
-  },
+  founder: { "@id": `${site.url}/#founder` },
 };
 
-/** Google Tag Manager container. Tags, Analytics and other tracking are set up in GTM itself. */
-const GTM_ID = "GTM-KW5QH2W5";
+const founder = {
+  "@type": "Person",
+  "@id": `${site.url}/#founder`,
+  name: site.founder.name,
+  jobTitle: site.founder.jobTitle,
+  worksFor: { "@id": `${site.url}/#business` },
+  url: `${site.url}/about`,
+  // Council of Architecture (India) registration
+  identifier: { "@type": "PropertyValue", propertyID: "Council of Architecture registration", value: site.coaRegistration },
+  sameAs: site.socials.filter((s) => s.url && s.person).map((s) => s.url),
+};
+
+const website = {
+  "@type": "WebSite",
+  "@id": `${site.url}/#website`,
+  url: site.url,
+  name: site.name,
+  inLanguage: "en-IN",
+  publisher: { "@id": `${site.url}/#business` },
+};
+
+const jsonLd = { "@context": "https://schema.org", "@graph": [business, founder, website] };
+
+/** Google Tag Manager containers. Tags, Analytics and other tracking are set up in GTM itself.
+    Both load on every page; remove an ID here once its container is no longer used. */
+const GTM_IDS = ["GTM-KW5QH2W5", "GTM-WSH39VK6"];
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -159,13 +204,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {/* Google Tag Manager (for visitors without JavaScript) */}
         <noscript>
-          <iframe
-            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-            title="Google Tag Manager"
-          />
+          {GTM_IDS.map((id) => (
+            <iframe
+              key={id}
+              src={`https://www.googletagmanager.com/ns.html?id=${id}`}
+              height="0"
+              width="0"
+              style={{ display: "none", visibility: "hidden" }}
+              title="Google Tag Manager"
+            />
+          ))}
         </noscript>
         <a href="#main" className="skip-link">
           Skip to content
@@ -177,8 +225,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Script id="gtm" strategy="afterInteractive">
           {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());
 dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
-(function(d,s){var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;
-j.src='https://www.googletagmanager.com/gtm.js?id=${GTM_ID}';f.parentNode.insertBefore(j,f);})(document,'script');`}
+${JSON.stringify(GTM_IDS)}.forEach(function(id){var f=document.getElementsByTagName('script')[0],j=document.createElement('script');
+j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+id;f.parentNode.insertBefore(j,f);});`}
         </Script>
         <script
           type="application/ld+json"

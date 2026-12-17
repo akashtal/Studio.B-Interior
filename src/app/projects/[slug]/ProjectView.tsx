@@ -15,7 +15,7 @@ import {
   type Category,
   type Project,
 } from "@/lib/projects";
-import { site } from "@/lib/site";
+import { breadcrumbs, site } from "@/lib/site";
 import styles from "./project.module.css";
 
 // A project's page. Shown two ways:
@@ -69,8 +69,7 @@ export default async function ProjectView({ slug, category }: { slug: string; ca
   // When a neighbour is in another category, its link says which one ("Next: Healthcare →").
   const crossing = (e: { category?: Category }) => (e.category && e.category !== category ? e.category : null);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
+  const work = {
     "@type": "CreativeWork",
     name: p.title,
     description: summary(p),
@@ -80,6 +79,17 @@ export default async function ProjectView({ slug, category }: { slug: string; ca
     image: all.map((ph) => (ph.src.startsWith("http") ? ph.src : `${site.url}${ph.src}`)),
     creator: { "@id": `${site.url}/#business` },
     url: `${site.url}/projects/${p.slug}`,
+  };
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      work,
+      breadcrumbs([
+        ["Home", "/"],
+        ["Projects", "/projects"],
+        [p.title, `/projects/${p.slug}`],
+      ]),
+    ],
   };
 
   return (

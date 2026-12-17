@@ -21,6 +21,13 @@ env:
     availability:
       - BUILD
       - RUNTIME
+  # Google Search Console ownership check (HTML tag method): paste only the content="..." value,
+  # then remove the "#" from these lines and redeploy. Not needed if you verify by DNS or via GTM.
+  # - variable: NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+  #   value: paste-code-here
+  #   availability:
+  #     - BUILD
+  #     - RUNTIME
 
   # Save admin content in Firestore (src/lib/storage.ts).
   - variable: STORAGE

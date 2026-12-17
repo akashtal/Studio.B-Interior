@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
 import { getPosts, getProjects, liveContent } from "@/lib/content";
-import { categories, projectInCategoryHref, projectsIn } from "@/lib/projects";
 import { site } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -14,17 +13,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/blog", priority: 0.7 },
   ];
   const [posts, projects] = await Promise.all([getPosts(), getProjects()]);
+  // The newest post date stands in for "last changed" on the journal index.
+  const latestPost = posts.map((p) => p.updated ?? p.date).sort().at(-1);
   return [
     ...routes.map(({ path, priority }) => ({
       url: `${site.url}${path}`,
+      ...(path === "/blog" && latestPost ? { lastModified: latestPost } : {}),
       changeFrequency: "monthly" as const,
       priority,
     })),
-    // Each category opens its first project (/projects/category/<category> redirects there)
-    ...categories
-      .map((c) => [c, projectsIn(projects, c)[0]] as const)
-      .filter(([, first]) => first)
-      .map(([c, first]) => ({ url: `${site.url}${projectInCategoryHref(c, first!.slug)}`, changeFrequency: "monthly" as const, priority: 0.8 })),
+    // Category pages (/projects/category/...) are left out: each project's main address is
+    // /projects/<slug>, which their pages name as canonical, so Search Console sees no duplicates.
     ...projects.map((p) => ({
       url: `${site.url}/projects/${p.slug}`,
       changeFrequency: "yearly" as const,
