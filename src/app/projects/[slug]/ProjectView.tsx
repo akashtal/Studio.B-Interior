@@ -80,7 +80,6 @@ export default async function ProjectView({ slug, category }: { slug: string; ca
 
   return (
     <>
-      <CostGuide top />
       <article className={`container ${styles.page}`}>
         <Reveal as="header" className={styles.head}>
           <Link href={allProjectsHref} className={`label ${styles.back}`}>
@@ -166,6 +165,8 @@ export default async function ProjectView({ slug, category }: { slug: string; ca
           </nav>
         )}
       </article>
+      {/* The cost calculator, after the project */}
+      <CostGuide />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}

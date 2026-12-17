@@ -49,10 +49,10 @@ export default function HomePage() {
         <Reviews />
         <Intro />
         <Services />
+        <CostGuide />
         <Suspense fallback={null}>
           <HomeWork />
         </Suspense>
-        <CostGuide />
         <Suspense fallback={null}>
           <Reels />
         </Suspense>

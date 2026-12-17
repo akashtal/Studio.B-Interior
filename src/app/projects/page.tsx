@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Header from "@/components/Header";
 import Work from "@/components/sections/Work";
+import CostGuide from "@/components/sections/CostGuide";
 import { getProjects, liveContent } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -26,6 +27,8 @@ export default function ProjectsPage() {
         <Suspense fallback={null}>
           <ProjectList />
         </Suspense>
+        {/* The cost calculator, after the projects */}
+        <CostGuide />
       </main>
     </>
   );
