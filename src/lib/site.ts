@@ -12,7 +12,7 @@ export const site = {
   url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
   email: "studio.barchitectsoffice@gmail.com",
   // All addresses shown under "Write to us" (the first one also receives the enquiry form).
-  emails: ["studio.barchitectsoffice@gmail.com", "ar.Bidisha.Bhattacharya@gmail.com"],
+  emails: ["studio.barchitectsoffice@gmail.com", "ar.bidisha.bhattacharya@gmail.com"],
   phones: [ "9892867047","9387492310"],
   address: {
     street: "Hno-3, Pankaj Nagar, Bye Lane 1, Adarsha Path, Bhetapara",

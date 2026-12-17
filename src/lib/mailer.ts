@@ -1,6 +1,7 @@
 import "server-only";
 // Server-only email sending. Imported by the contact server action, never by client components.
-// Provider is chosen with EMAIL_PROVIDER in .env: "turbosmtp" (HTTP API, default) or "smtp" (e.g. Gmail).
+// Provider is chosen with EMAIL_PROVIDER: "smtp" (Gmail, what the site uses) or "turbosmtp" (HTTP API,
+// the default when EMAIL_PROVIDER is not set).
 
 import { randomUUID } from "node:crypto";
 import nodemailer from "nodemailer";
@@ -78,11 +79,12 @@ async function sendWithTurboSmtp(mail: Mail): Promise<SendResult> {
   return { ok: true, id };
 }
 
-/** Plain SMTP (e.g. Gmail with an App password), kept for later use. */
+/** Plain SMTP: Gmail (smtp.gmail.com, port 465) with a Google App password. */
 async function sendWithSmtp(mail: Mail): Promise<SendResult> {
   const host = process.env.SMTP_HOST?.trim();
   const user = process.env.SMTP_USER?.trim();
-  const pass = process.env.SMTP_PASS?.trim();
+  // Google shows App passwords in groups ("abcd efgh ijkl mnop"); the spaces are not part of it
+  const pass = process.env.SMTP_PASS?.replace(/\s+/g, "");
   if (!host || !user || !pass) {
     return { ok: false, reason: "not-configured", detail: "Set SMTP_HOST, SMTP_USER and SMTP_PASS in .env" };
   }

@@ -33,6 +33,8 @@
   overflow-wrap: anywhere;
 }
 .value:hover { text-decoration-color: var(--gold); }
+/* Phone numbers and emails in the plain sans-serif, as in the footer and on the contact page */
+.phone { font-family: var(--sans); }
 .phones { display: flex; flex-direction: column; gap: 2px; }
 .address {
   font-style: normal;

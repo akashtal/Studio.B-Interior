@@ -27,3 +27,24 @@ env:
     value: firestore
     availability:
       - RUNTIME
+
+  # Contact form: send enquiries through the studio Gmail (src/lib/mailer.ts). Enquiries go to
+  # CONTACT_TO, or to the studio email in src/lib/site.ts when that is not set.
+  # The Gmail App password is a secret: add SMTP_PASS in the Firebase console as a *Secret*
+  # (App Hosting → this backend → Settings → Environment), see FIREBASE_DEPLOY.md.
+  - variable: EMAIL_PROVIDER
+    value: smtp
+    availability:
+      - RUNTIME
+  - variable: SMTP_HOST
+    value: smtp.gmail.com
+    availability:
+      - RUNTIME
+  - variable: SMTP_PORT
+    value: "465"
+    availability:
+      - RUNTIME
+  - variable: SMTP_USER
+    value: studio.barchitectsoffice@gmail.com
+    availability:
+      - RUNTIME

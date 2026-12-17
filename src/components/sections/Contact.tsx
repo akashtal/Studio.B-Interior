@@ -32,7 +32,7 @@ function Phones() {
   return (
     <span className={styles.phones}>
       {site.phones.map((p) => (
-        <a key={p} href={telHref(p)} className={styles.value}>
+        <a key={p} href={telHref(p)} className={`${styles.value} ${styles.phone}`}>
           {formatPhone(p)}
         </a>
       ))}
@@ -84,7 +84,7 @@ function ContactHome() {
               <span className={styles.rowText}>
                 <span className="label label-sm muted">Write to us</span>
                 <span className={styles.phones}>
-                  <Emails className={styles.value} />
+                  <Emails className={`${styles.value} ${styles.phone}`} />
                 </span>
               </span>
             </li>

@@ -45,15 +45,19 @@ How it behaves:
 | `ADMIN_TOTP_SECRET` | secret | optional, from `npm run admin:2fa` |
 | `CLOUDINARY_CLOUD_NAME` | no | |
 | `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | secret | |
-| `EMAIL_PROVIDER` | no | `turbosmtp` or `smtp` (Gmail works here) |
-| `TURBOSMTP_CONSUMER_KEY`, `TURBOSMTP_CONSUMER_SECRET` | secret | if `turbosmtp` |
-| `SMTP_*` | secret | if `smtp`, as in `.env.example` |
-| `CONTACT_TO`, `CONTACT_FROM` | no | |
+| `SMTP_PASS` | secret | the Google **App password** of studio.barchitectsoffice@gmail.com (see below) |
+| `CONTACT_TO` | no | optional: where enquiries go. Not set = studio.barchitectsoffice@gmail.com |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_CALL_NUMBER` | no | build **and** runtime |
 | `INSTAGRAM_APP_ID` | no | optional, see INSTAGRAM_SETUP.md |
 | `INSTAGRAM_APP_SECRET` | secret | optional |
 
    `STORAGE=firestore` is already set in `apphosting.yaml`. Don't add it here.
+
+   **Contact form email (Gmail).** `EMAIL_PROVIDER=smtp`, `SMTP_HOST`, `SMTP_PORT` and `SMTP_USER` are set in `apphosting.yaml`; don't add them in the console (delete any `EMAIL_PROVIDER` or `TURBOSMTP_*` you added before). Only `SMTP_PASS` goes in the console:
+   - Sign in to studio.barchitectsoffice@gmail.com → *Google Account → Security*. Turn on *2-Step Verification* if it's off.
+   - Open *App passwords* (search for it at the top of the Google Account page), name it `Studio.B website` and create it. Copy the 16 letters.
+   - Add `SMTP_PASS` in the console as a **Secret** with those letters, then redeploy.
+   - If the Gmail password is changed or 2-Step Verification is turned off, Google cancels the App password and the form stops sending: create a new one and replace the secret.
 6. **Deploy:** *App Hosting → studio-b → Create rollout* (or push a commit to `main`).
 7. **Check the live site:**
    - Open it and sign in at `/admin`.
