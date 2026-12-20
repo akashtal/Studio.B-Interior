@@ -5,15 +5,15 @@
 export type ProjectKind = "architecture" | "interior";
 export type PackageKey = "standard" | "executive" | "luxury";
 
-/** Floors offered for a building: 0 = ground floor, 1 = first floor, … */
-export const floors = ["Ground floor", "First floor", "Second floor"] as const;
+/** Floor options for a building: 0 = single floor, 1 = G+1, 2 = G+2 (number of floors above ground) */
+export const floors = ["Single floor", "G+1", "G+2"] as const;
 export type FloorIndex = number;
 
 export type FeeConfig = {
-  /** Building cost per sq ft for each package, on the ground floor */
+  /** Building cost per sq ft for each package */
   building: Record<PackageKey, number>;
-  /** Added to the building rate per sq ft for each floor above the ground floor */
-  floorStep: number;
+  /** Each floor above the ground floor counts this many sq ft more than the floor below it */
+  floorExtra: number;
   /** Interior cost per sq ft for each package */
   interior: Record<PackageKey, number>;
   minimum: number;
@@ -33,10 +33,10 @@ export function getFeeConfig(): FeeConfig {
   return {
     building: {
       standard: num(["FEE_BUILDING_RATE_STANDARD"], 1450),
-      executive: num(["FEE_BUILDING_RATE_EXECUTIVE"], 1800),
-      luxury: num(["FEE_BUILDING_RATE_LUXURY"], 1800),
+      executive: num(["FEE_BUILDING_RATE_EXECUTIVE"], 1650),
+      luxury: num(["FEE_BUILDING_RATE_LUXURY"], 1850),
     },
-    floorStep: num(["FEE_BUILDING_FLOOR_STEP"], 300),
+    floorExtra: num(["FEE_BUILDING_FLOOR_EXTRA_SQFT"], 200),
     // Interiors keep the rates the calculator used before (120 per sq ft × 1 / 1.25 / 1.5).
     interior: {
       standard: num(["FEE_INTERIOR_RATE_STANDARD"], 120),
@@ -47,22 +47,30 @@ export function getFeeConfig(): FeeConfig {
   };
 }
 
-/**
- * Rate per sq ft. A building is priced at its package's ground-floor rate plus `floorStep` for
- * each floor up (Standard: ground ₹1,450, first ₹1,750, second ₹2,050 …). Interiors have no floor.
- */
-export function rateFor(cfg: FeeConfig, kind: ProjectKind, pkg: PackageKey, floor: FloorIndex) {
-  if (kind === "interior") return cfg.interior[pkg];
-  const level = Math.min(Math.max(0, Math.round(floor)), floors.length - 1);
-  return cfg.building[pkg] + cfg.floorStep * level;
+/** Rate per sq ft for the project type and package. */
+export function rateFor(cfg: FeeConfig, kind: ProjectKind, pkg: PackageKey) {
+  return kind === "interior" ? cfg.interior[pkg] : cfg.building[pkg];
 }
 
 /**
- * Estimate = area × rate per sq ft, never below the minimum.
+ * Area that is priced. Interiors and a single-floor building: the area entered (x).
+ * A building with floors above ground counts every floor, each 200 sq ft more than the one below:
+ * G+1 = x + (x + 200); G+2 = x + (x + 200) + (x + 400).
+ */
+export function pricedArea(cfg: FeeConfig, kind: ProjectKind, area: number, floor: FloorIndex) {
+  const x = Math.max(0, Number.isFinite(area) ? area : 0);
+  if (kind === "interior" || x === 0) return x;
+  const upper = Math.min(Math.max(0, Math.round(floor)), floors.length - 1);
+  let total = 0;
+  for (let i = 0; i <= upper; i++) total += x + cfg.floorExtra * i;
+  return total;
+}
+
+/**
+ * Estimate = priced area × rate per sq ft, never below the minimum.
  * GST, design fees and site supervision are not included (the page says so).
  */
 export function estimate(cfg: FeeConfig, kind: ProjectKind, area: number, pkg: PackageKey, floor: FloorIndex) {
-  const safeArea = Math.max(0, Number.isFinite(area) ? area : 0);
-  const raw = Math.round(safeArea * rateFor(cfg, kind, pkg, floor));
+  const raw = Math.round(pricedArea(cfg, kind, area, floor) * rateFor(cfg, kind, pkg));
   return raw === 0 ? 0 : Math.max(raw, cfg.minimum);
 }

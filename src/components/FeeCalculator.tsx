@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type ComponentType, type SVGProps } from "react";
 import { useRouter } from "next/navigation";
-import { estimate, floors, rateFor, type FeeConfig, type PackageKey, type ProjectKind } from "@/lib/fees";
+import { estimate, floors, pricedArea, rateFor, type FeeConfig, type PackageKey, type ProjectKind } from "@/lib/fees";
 import { waHref } from "@/lib/links";
 import { IconRuler, IconWhatsApp } from "./icons";
 import { CalcBuilding, CalcInterior } from "./PlanIcons";
@@ -55,8 +55,10 @@ export default function FeeCalculator({ config }: { config: FeeConfig }) {
   const building = kind === "architecture";
 
   const resultLabel = "Approx. project cost";
-  // Building: package rate for the ground floor, plus a step per floor up. Interiors: package rate.
-  const rate = rateFor(config, kind, pkg, floor);
+  // Building: every floor is counted (each upper floor 200 sq ft more than the one below) at the
+  // package rate. Interiors: the area entered at the package rate.
+  const rate = rateFor(config, kind, pkg);
+  const priced = pricedArea(config, kind, area, floor);
   const result = useMemo(() => estimate(config, kind, area, pkg, floor), [config, kind, area, pkg, floor]);
   const total = useCountUp(result);
 
@@ -73,7 +75,8 @@ export default function FeeCalculator({ config }: { config: FeeConfig }) {
       `• Project: ${kinds.find((k) => k.key === kind)!.label}`,
       `• Area: ${plain.format(area)} sq ft`,
       `• Package: ${packages.find((p) => p.key === pkg)!.label}`,
-      ...(building ? [`• Floor: ${floors[floor]}`] : []),
+      ...(building ? [`• Floors: ${floors[floor]}`] : []),
+      ...(building && priced !== area ? [`• Total built-up area: ${plain.format(priced)} sq ft`] : []),
       `• Rate: ${inr.format(rate)} per sq ft`,
       `• ${resultLabel}: ${inr.format(result)}`,
       `(Indicative only. Design fees, site supervision and GST are separate.)`,
@@ -188,7 +191,7 @@ export default function FeeCalculator({ config }: { config: FeeConfig }) {
           </div>
         </fieldset>
 
-        {/* 4. Floor (buildings only): each floor up adds to the rate per sq ft */}
+        {/* 4. Floors (buildings only): G+1 and G+2 count every floor's area */}
         {building && (
           <fieldset className={styles.step}>
             <legend className={styles.legend}>
@@ -219,7 +222,7 @@ export default function FeeCalculator({ config }: { config: FeeConfig }) {
           <p className={styles.resultLabel}>({resultLabel})</p>
           <p className={styles.total}>{inr.format(total)}</p>
           <p className={styles.rate}>
-            {plain.format(area)} sq ft × {inr.format(rate)}/sq ft
+            {plain.format(priced)} sq ft × {inr.format(rate)}/sq ft
           </p>
         </div>
         <button
