@@ -122,7 +122,15 @@ const categoryLead: Partial<Record<Category, string[]>> = {
     "dr-bp-chakraborty-residence",
     "rajen-rajbonshi-ghoramara",
   ],
-  Interiors: ["ruhul-amin-laskar-panjabari", "lambuk-sumer-shillong", "bimal-choudhary-sonapur"],
+  Interiors: [
+    "ruhul-amin-laskar-panjabari",
+    "lambuk-sumer-shillong",
+    "bimal-choudhary-sonapur",
+    "bhargav-nath-rukmini-nagar",
+    "moonmi-boruah-duliajan",
+    "dr-bp-chakraborty-residence",
+    "bidyut-buragohain-dhemaji",
+  ],
 };
 
 /** A project's page, shown for one of its categories: only that category's photos, and
