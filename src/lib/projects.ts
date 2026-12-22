@@ -30,21 +30,20 @@ export const categoryHref = (c: Category) => `/projects/category/${categorySlug(
  * shape) so the card shows the whole photo. Sources:
  *  - interiors, residential: the studio's own projects (Ruhul Amin Laskar; Bhargav Nath)
  *  - commercial, hospitality: rawpixel public-domain (CC0) photos 5907594, 6041294
- *  - renovation: a crop of the Home Renovation project's wall-framing photo (CC0, below)
+ *  - renovation: a 3:2 crop of the studio's own "Bathroom in Progress" site-diary photo (Guwahati)
  *  - landscape: WordPress Photo Directory, CC0, by Mohammed Kateregga (photo 9076a25dca)
  *  - healthcare: the studio's own project (Sultan Hospital, Morigaon)
  *  - all: the site's main house photo (hero.jpeg)
  * To change one, replace the file in public/images/categories/ with another 3:2 photo.
- * The "Home Renovation" project's two photos are CC0 too (no credit needed): wall framing
- * by Kurtkaiser on Wikimedia Commons ("Framing of walls. home renovation", cropped and lightly retouched so no brand or print marks show),
- * paint roller by Anup Neupane on the WordPress Photo Directory (photo 8756a21a02).
+ * The "Home Renovation" project uses the studio's own "Bathroom in Progress" site-diary image
+ * (public/images/renovation-site-diary.jpg).
  */
 export const categoryImage: Record<Category | "All", { src: string; alt: string }> = {
   Interiors: { src: "/images/categories/interiors.jpg", alt: "Warm-lit kitchen with a breakfast counter, marble backsplash and folding glass doors" },
   Residential: { src: "/images/categories/residential-bhargav.jpg", alt: "Bhargav Nath residence at night: lit balconies with timber soffits and a pergola" },
   Commercial: { src: "/images/categories/commercial.jpg", alt: "Modern office building with a glass and aluminium facade" },
   Hospitality: { src: "/images/categories/hospitality.jpg", alt: "Hotel guest room with twin beds, padded headboards and a large window" },
-  Renovation: { src: "/images/categories/renovation.jpg", alt: "Room under renovation with new timber stud walls and wiring" },
+  Renovation: { src: "/images/categories/renovation-site-diary.jpg", alt: "Bathroom interior mid-renovation: plastered walls, installed tiles, a concealed cistern and a built-in niche in progress" },
   Healthcare: { src: "/images/categories/healthcare.jpg", alt: "Multi-storey hospital building with a blue glass facade" },
   Landscape: { src: "/images/categories/landscape.jpg", alt: "Curved planted bed with a stepping-stone path across a lawn" },
   All: { src: "/images/categories/all.jpg", alt: "Contemporary two-storey house at dusk with pergola planters and a water feature" },

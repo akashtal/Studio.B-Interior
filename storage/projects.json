@@ -466,20 +466,13 @@
     "title": "Home Renovation",
     "category": "Renovation",
     "location": "Guwahati & Northeast India",
-    "image": "https://res.cloudinary.com/doo5jwxu6/image/upload/v1797428721/studio-b/projects/home-renovation/renovation-site.jpg",
-    "width": 1389,
-    "height": 1852,
-    "alt": "Room mid-renovation with new timber stud walls, fresh wiring and drywall sheets waiting to go up",
+    "image": "/images/renovation-site-diary.jpg",
+    "width": 960,
+    "height": 1280,
+    "alt": "Studio.B site diary: a bathroom interior mid-renovation in Guwahati, with plastered walls, installed wall tiles, a concealed cistern and a built-in niche in progress",
     "featured": true,
     "description": "Renovation turns a tired home into one that fits the way a family lives now: walls are reworked, services renewed and surfaces finished afresh.\n\nThe work runs from new stud partitions, wiring and plumbing to plastering and the final coat of paint, planned so each stage follows cleanly from the last.",
     "scope": "Renovation",
-    "gallery": [
-      {
-        "src": "https://res.cloudinary.com/doo5jwxu6/image/upload/v1797428083/studio-b/projects/home-renovation/renovation-painting.jpg",
-        "width": 1536,
-        "height": 2048,
-        "alt": "Paint roller with a fresh coat of beige paint over an old grey wall"
-      }
-    ]
+    "gallery": []
   }
 ]
