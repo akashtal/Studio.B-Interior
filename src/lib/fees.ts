@@ -54,16 +54,14 @@ export function rateFor(cfg: FeeConfig, kind: ProjectKind, pkg: PackageKey) {
 
 /**
  * Area that is priced. Interiors and a single-floor building: the area entered (x).
- * A building with floors above ground counts every floor, each 200 sq ft more than the one below:
- * G+1 = x + (x + 200); G+2 = x + (x + 200) + (x + 400).
+ * A building with floors above ground counts the ground floor at x, and each upper floor at
+ * x + 200: G+1 = x + (x + 200); G+2 = x + (x + 200) + (x + 200).
  */
 export function pricedArea(cfg: FeeConfig, kind: ProjectKind, area: number, floor: FloorIndex) {
   const x = Math.max(0, Number.isFinite(area) ? area : 0);
   if (kind === "interior" || x === 0) return x;
   const upper = Math.min(Math.max(0, Math.round(floor)), floors.length - 1);
-  let total = 0;
-  for (let i = 0; i <= upper; i++) total += x + cfg.floorExtra * i;
-  return total;
+  return x + upper * (x + cfg.floorExtra);
 }
 
 /**
