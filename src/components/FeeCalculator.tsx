@@ -16,7 +16,7 @@ const kinds: { key: ProjectKind; label: string; Icon: ComponentType<SVGProps<SVG
 const packages: { key: PackageKey; label: string }[] = [
   { key: "standard", label: "Standard" },
   { key: "executive", label: "Executive" },
-  { key: "luxury", label: "Luxury" },
+  { key: "luxury", label: "Premium" },
 ];
 
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });

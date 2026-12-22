@@ -37,11 +37,11 @@ export function getFeeConfig(): FeeConfig {
       luxury: num(["FEE_BUILDING_RATE_LUXURY"], 1850),
     },
     floorExtra: num(["FEE_BUILDING_FLOOR_EXTRA_SQFT"], 200),
-    // Interiors keep the rates the calculator used before (120 per sq ft × 1 / 1.25 / 1.5).
+    // Interiors are priced per sq ft of the area entered, with no floor adjustment.
     interior: {
-      standard: num(["FEE_INTERIOR_RATE_STANDARD"], 120),
-      executive: num(["FEE_INTERIOR_RATE_EXECUTIVE", "FEE_INTERIOR_RATE_PREMIUM"], 150),
-      luxury: num(["FEE_INTERIOR_RATE_LUXURY"], 180),
+      standard: num(["FEE_INTERIOR_RATE_STANDARD"], 1400),
+      executive: num(["FEE_INTERIOR_RATE_EXECUTIVE", "FEE_INTERIOR_RATE_PREMIUM"], 2000),
+      luxury: num(["FEE_INTERIOR_RATE_LUXURY"], 4000),
     },
     minimum: num(["FEE_MINIMUM"], 15000),
   };
