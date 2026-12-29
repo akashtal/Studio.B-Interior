@@ -19,6 +19,7 @@ import {
 } from "@/lib/cloudinary";
 import { disconnect, instagramStatus, reelByCode, reelById, type IgMedia } from "@/lib/instagram";
 import { MAX_GALLERY, categories, reservedProjectSlugs, seedProjects, type Category, type Project, type ProjectImage } from "@/lib/projects";
+import { MAX_PUBLICATIONS, seedPublications, type Publication } from "@/lib/publications";
 import { MAX_REELS, reelCode, seedReels, type Reel } from "@/lib/reels";
 import { deleteImage, deleteText, listText, readJson, readText, updateJson, writeText } from "@/lib/storage";
 
@@ -53,7 +54,7 @@ export type UploadSignature =
 /** Signs one direct browser → Cloudinary upload. Admin only; see src/lib/cloudinary.ts. */
 export async function getUploadSignature(folder: UploadFolder): Promise<UploadSignature> {
   if (!(await isAdmin())) return { error: "Your session has expired. Please log in again." };
-  if (!["projects", "reels", "blog"].includes(folder)) return { error: "Unknown upload folder." };
+  if (!["projects", "reels", "blog", "publications"].includes(folder)) return { error: "Unknown upload folder." };
   try {
     return uploadSignature(folder);
   } catch (e) {
@@ -674,4 +675,136 @@ export async function toggleFeatured(fd: FormData) {
     list.map((p) => (p.slug === slug ? { ...p, featured: !p.featured || undefined } : p))
   );
   updateTag(TAGS.projects);
+}
+
+// ───────────────────────── Publications ─────────────────────────
+
+function publicationValues(fd: FormData) {
+  return {
+    title: str(fd, "title", 160),
+    publisher: str(fd, "publisher", 120),
+    url: str(fd, "url", 500),
+    date: str(fd, "date", 40),
+  };
+}
+type PublicationValues = ReturnType<typeof publicationValues>;
+
+function checkPublication(values: PublicationValues) {
+  if (values.title.length < 2) return "Please add the feature's title.";
+  if (!values.publisher) return "Please add who published it (the magazine, newspaper or site's name).";
+  if (values.url && !/^https?:\/\//i.test(values.url)) return "The article link should start with http:// or https://.";
+  return null;
+}
+
+export async function addPublication(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (!(await isAdmin())) return fail("Your session has expired. Please log in again.");
+
+  const values = publicationValues(fd);
+  const problem = checkPublication(values);
+  if (problem) return fail(problem, values);
+
+  let cover: ReturnType<typeof uploadedImage>;
+  try {
+    cover = uploadedImage(fd, "cover");
+  } catch (e) {
+    return fail((e as Error).message, values);
+  }
+  if (!cover) return fail("Please choose a cover image.", values);
+
+  try {
+    await updateJson<Publication[]>("publications.json", seedPublications, (list) => {
+      if (list.length >= MAX_PUBLICATIONS)
+        throw new Error(`The website already has ${MAX_PUBLICATIONS} publications. Delete one before adding another.`);
+      const publication: Publication = {
+        id: `pub-${Date.now().toString(36)}`,
+        title: values.title,
+        publisher: values.publisher,
+        url: values.url || undefined,
+        date: values.date || undefined,
+        cover: cover!.src,
+        coverWidth: cover!.width ?? 1200,
+        coverHeight: cover!.height ?? 900,
+        createdAt: new Date().toISOString(),
+      };
+      return [publication, ...list];
+    });
+  } catch (e) {
+    await deleteImage(cover.src);
+    return fail((e as Error).message, values);
+  }
+  updateTag(TAGS.publications);
+  return done("Publication added. It's now first in the “Featured in” section.");
+}
+
+/** Edit an existing publication: details and/or cover. On success the action returns to the list. */
+export async function updatePublication(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (!(await isAdmin())) return fail("Your session has expired. Please log in again.");
+
+  const id = str(fd, "id", 100);
+  const values = publicationValues(fd);
+  const problem = checkPublication(values);
+  if (problem) return fail(problem, values);
+
+  // New cover is optional when editing; without one the current cover stays.
+  let cover: ReturnType<typeof uploadedImage>;
+  try {
+    cover = uploadedImage(fd, "cover");
+  } catch (e) {
+    return fail((e as Error).message, values);
+  }
+
+  let before: Publication | undefined;
+  try {
+    await updateJson<Publication[]>("publications.json", seedPublications, (list) => {
+      const i = list.findIndex((p) => p.id === id);
+      if (i === -1) throw new Error("This publication no longer exists. It may have been deleted.");
+      before = list[i];
+      const next = [...list];
+      next[i] = {
+        ...before,
+        title: values.title,
+        publisher: values.publisher,
+        url: values.url || undefined,
+        date: values.date || undefined,
+        cover: cover?.src ?? before.cover,
+        coverWidth: cover ? (cover.width ?? 1200) : before.coverWidth,
+        coverHeight: cover ? (cover.height ?? 900) : before.coverHeight,
+      };
+      return next;
+    });
+  } catch (e) {
+    await deleteImage(cover?.src);
+    return fail((e as Error).message, values);
+  }
+  if (cover && before && cover.src !== before.cover) await deleteImage(before.cover);
+  updateTag(TAGS.publications);
+  redirect("/admin/publications?saved=1");
+}
+
+export async function deletePublication(fd: FormData) {
+  await guard();
+  const id = str(fd, "id", 100);
+  let removed: Publication | undefined;
+  await updateJson<Publication[]>("publications.json", seedPublications, (list) => {
+    removed = list.find((p) => p.id === id);
+    return list.filter((p) => p.id !== id);
+  });
+  await deleteImage(removed?.cover);
+  updateTag(TAGS.publications);
+}
+
+/** Moves a publication one place earlier or later in the "Featured in" section. */
+export async function movePublication(fd: FormData) {
+  await guard();
+  const id = str(fd, "id", 100);
+  const dir = str(fd, "dir", 10);
+  await updateJson<Publication[]>("publications.json", seedPublications, (list) => {
+    const i = list.findIndex((p) => p.id === id);
+    const j = dir === "up" ? i - 1 : i + 1;
+    if (i === -1 || j < 0 || j >= list.length) return list;
+    const next = [...list];
+    [next[i], next[j]] = [next[j], next[i]];
+    return next;
+  });
+  updateTag(TAGS.publications);
 }

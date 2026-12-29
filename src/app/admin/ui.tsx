@@ -6,7 +6,7 @@ import type { Category, ProjectImage } from "@/lib/projects";
 import { getUploadSignature, type FormState } from "./actions";
 import styles from "./admin.module.css";
 
-type UploadFolder = "projects" | "reels" | "blog";
+type UploadFolder = "projects" | "reels" | "blog" | "publications";
 type Uploaded = { src: string; width: number; height: number };
 
 const MAX_BYTES = 8 * 1024 * 1024;

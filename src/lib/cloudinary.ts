@@ -19,7 +19,7 @@ import { createHash } from "node:crypto";
 // Optional: CLOUDINARY_FOLDER=studio-b   (top folder for this site's uploads)
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type UploadFolder = "projects" | "reels" | "blog";
+export type UploadFolder = "projects" | "reels" | "blog" | "publications";
 
 /** Formats Cloudinary will accept for this site; anything else is refused at upload. */
 export const ALLOWED_FORMATS = "jpg,jpeg,png,webp,avif";

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { parsePost } from "@/lib/blog";
 import { seedProjects, type Project } from "@/lib/projects";
+import { MAX_PUBLICATIONS, seedPublications, type Publication } from "@/lib/publications";
 import { MAX_REELS, seedReels, type Reel } from "@/lib/reels";
 import { listText, readJson, readText } from "@/lib/storage";
 import AdminShell from "./AdminShell";
@@ -8,9 +9,10 @@ import SecurityPanel from "./SecurityPanel";
 import styles from "./admin.module.css";
 
 export default async function AdminHome() {
-  const [projects, reels, postFiles] = await Promise.all([
+  const [projects, reels, publications, postFiles] = await Promise.all([
     readJson<Project[]>("projects.json", seedProjects),
     readJson<Reel[]>("reels.json", seedReels),
+    readJson<Publication[]>("publications.json", seedPublications),
     listText("blog"),
   ]);
   const posts = (await Promise.all(postFiles.map(async (f) => parsePost((await readText("blog", f)) ?? "")))).filter(
@@ -32,6 +34,14 @@ export default async function AdminHome() {
           </p>
           <p className={styles.cardLabel}>Instagram reels</p>
           <p className={styles.cardHint}>Reels shown in the home page carousel.</p>
+        </Link>
+        <Link href="/admin/publications" className={styles.card}>
+          <p className={styles.cardCount}>
+            {publications.length}
+            <span style={{ fontSize: 24, color: "var(--ink-muted)" }}> / {MAX_PUBLICATIONS}</span>
+          </p>
+          <p className={styles.cardLabel}>Publications</p>
+          <p className={styles.cardHint}>Press features shown below Instagram Reels on the home page.</p>
         </Link>
         <Link href="/admin/projects" className={styles.card}>
           <p className={styles.cardCount}>{projects.length}</p>

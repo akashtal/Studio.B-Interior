@@ -8,6 +8,7 @@ import Services from "@/components/sections/Services";
 import Work from "@/components/sections/Work";
 import CostGuide from "@/components/sections/CostGuide";
 import Reels from "@/components/sections/Reels";
+import Publications from "@/components/sections/Publications";
 import About from "@/components/sections/About";
 import Reviews from "@/components/sections/Reviews";
 import Journal from "@/components/sections/Journal";
@@ -55,6 +56,9 @@ export default function HomePage() {
         </Suspense>
         <Suspense fallback={null}>
           <Reels />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Publications />
         </Suspense>
         <About />
         <Suspense fallback={null}>

@@ -17,6 +17,7 @@ import { destroyImage, destroyVideo } from "./cloudinary";
 //     storage/
 //       projects.json        project details
 //       reels.json           Instagram reels (max 15)
+//       publications.json    press/publication features
 //       blog/<slug>.md       one text file per blog post
 //       instagram.json       the Instagram connection (login key) - private, git-ignored
 //       admin-sessions.json, admin-log.json   admin sign-ins - private, git-ignored
@@ -73,7 +74,7 @@ type Doc = { key: string; value: string; updatedAt: number };
 
 const COLLECTION = "store";
 /** Public content copied from the deployed storage/ files the first time Firestore is used. */
-const SEED_JSON = ["projects.json", "reels.json"];
+const SEED_JSON = ["projects.json", "reels.json", "publications.json"];
 const SEED_DIRS = ["blog"];
 const SEED_MARKER = "_meta/seeded";
 

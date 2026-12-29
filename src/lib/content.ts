@@ -3,13 +3,14 @@ import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { parsePost, type Post, type PostMeta } from "./blog";
 import { categories, projectsIn, seedProjects, type Category, type Project } from "./projects";
+import { seedPublications, type Publication } from "./publications";
 import { seedReels, type Reel } from "./reels";
 import { listText, readJson, readText } from "./storage";
 
 // Cached reads used by the public pages. The admin actions call updateTag(...) after every
 // change, so the site shows new content straight away without re-reading files on every visit.
 
-export const TAGS = { projects: "projects", reels: "reels", blog: "blog" } as const;
+export const TAGS = { projects: "projects", reels: "reels", blog: "blog", publications: "publications" } as const;
 
 /**
  * Call at the top of any page part that shows admin content (inside a <Suspense>).
@@ -56,6 +57,13 @@ export async function getReels(): Promise<Reel[]> {
   cacheLife("max");
   cacheTag(TAGS.reels);
   return readJson("reels.json", seedReels);
+}
+
+export async function getPublications(): Promise<Publication[]> {
+  "use cache";
+  cacheLife("max");
+  cacheTag(TAGS.publications);
+  return readJson("publications.json", seedPublications);
 }
 
 /** All posts, newest first (without the body). */

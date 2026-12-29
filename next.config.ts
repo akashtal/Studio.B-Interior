@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
   // Ship the starting content with the server, so the live site can copy it into an empty
   // Firestore on its first start (seedFirestore in src/lib/storage.ts).
   outputFileTracingIncludes: {
-    "/**": ["./storage/projects.json", "./storage/reels.json", "./storage/blog/*.md"],
+    "/**": ["./storage/projects.json", "./storage/reels.json", "./storage/publications.json", "./storage/blog/*.md"],
   },
   experimental: {
     // Admin forms only send text: images go from the browser straight to Cloudinary.
